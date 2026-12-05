@@ -9,6 +9,7 @@ export const DRILLS = [
   { id: 'change', title: 'Did the chord change?', intro: 'Two chords play, one after the other. Same chord, or did it change?' },
   { id: 'moods', title: 'Two-note moods', intro: 'Two notes play together. What mood is the gap between them?' },
   { id: 'home', title: 'Find home', intro: 'A short chord progression plays in a key. Which note feels like home, where it could stop and rest?' },
+  { id: 'tap', title: 'Tap it back', intro: 'A one-bar rhythm plays twice. Tap it back on any note key.' },
 ];
 
 const MOODS = [

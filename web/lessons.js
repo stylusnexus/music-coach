@@ -244,6 +244,23 @@ const ALL_LESSONS = [
     checks: [{ type: 'drumBars', bars: 4, label: '4 bars of picking over drums' }],
   },
   {
+    id: 'tap-it-back',
+    title: 'Tap the beat back',
+    minutes: 10,
+    why: 'A rhythm is when the notes land. Count one bar as "1 and 2 and 3 and 4 and": the numbers are the beats, and each "and" falls halfway between two beats. Copying a rhythm by tapping it teaches you to hear where each hit sits.',
+    steps: [
+      'Press ▶ Play the rhythm below these steps. The first time, tap along with the clicks so the app learns how delayed your sound is.',
+      'Say the words under the filled boxes out loud once.',
+      'Listen to the rhythm twice. Wait for four clicks, then tap it back once with any note key, such as A.',
+      'Each box says on time, early, late, missed or extra. Press Again until every hit is on time.',
+    ],
+    setup: { sound: 'epiano', arp: false, drums: false, bpm: 80 },
+    checks: [
+      { type: 'tapRound', level: 0, label: 'One clean round on the beat' },
+      { type: 'tapRound', level: 1, label: 'One clean round between the beats' },
+    ],
+  },
+  {
     id: 'bittersweet',
     title: 'The bittersweet colour: 7th chords',
     minutes: 10,
@@ -1202,7 +1219,7 @@ export const SECTIONS = [
   {
     title: 'Basics',
     note: 'In order. Each lesson builds on the one before.',
-    ids: ['hear-the-sound', 'first-chord', 'four-chords', 'major-minor', 'arpeggiator', 'follow-the-chart', 'drum-machine', 'bittersweet', 'melody', 'record-sketch', 'to-garageband'],
+    ids: ['hear-the-sound', 'first-chord', 'four-chords', 'major-minor', 'arpeggiator', 'follow-the-chart', 'drum-machine', 'tap-it-back', 'bittersweet', 'melody', 'record-sketch', 'to-garageband'],
   },
   {
     title: 'Quick wins',
@@ -1411,12 +1428,20 @@ export function sectionOf(id) {
   return SECTIONS.find((sec) => sec.ids.includes(id));
 }
 
+// Added to a section after people had finished it. Nothing waits for these, and
+// someone who finished the rest of the section is never sent back to one.
+const ADDED_LATER = ['tap-it-back'];
+
+export function skipAsLate(id, completed) {
+  return ADDED_LATER.includes(id) && sectionOf(id).ids.every((g) => ADDED_LATER.includes(g) || completed[g]);
+}
+
 // Why a lesson is locked, in one line, or null when it is open.
 export function lockReason(id, completed, unlocked = {}) {
   if (unlocked[id]) return null; // "Unlock anyway"
   const sec = sectionOf(id);
   const gate = sec?.requiresSection && SECTIONS.find((s) => s.title === sec.requiresSection);
-  if (gate && !gate.ids.every((g) => completed[g])) return `Finish the ${gate.title} first.`;
+  if (gate && !gate.ids.every((g) => ADDED_LATER.includes(g) || completed[g])) return `Finish the ${gate.title} first.`;
   const needed = (sec?.requiresLessons || []).filter((r) => !completed[r]);
   if (needed.length) return `Finish ${needed.map((r) => ALL_LESSONS.find((l) => l.id === r).title).join(' and ')} first.`;
   const missing = (REQUIRES[id] || []).filter((r) => !completed[r]);
@@ -1426,7 +1451,7 @@ export function lockReason(id, completed, unlocked = {}) {
 
 // Where to start: the first open lesson not yet finished. Half-done counts as not finished.
 export function firstUnfinished(completed, unlocked = {}, picks = []) {
-  return lessonPath(picks).find((l) => !completed[l.id] && !lockReason(l.id, completed, unlocked)) || LESSONS[0];
+  return lessonPath(picks).find((l) => !completed[l.id] && !skipAsLate(l.id, completed) && !lockReason(l.id, completed, unlocked)) || LESSONS[0];
 }
 
 // The order to work through: every lesson, except that with styles picked, only those
@@ -1446,7 +1471,7 @@ function initialValue(check) {
   if (check.type === 'mixSolo') return { sawSolo: false, done: false };
   if (check.type === 'mixPan' || check.type === 'mixLevel') return false;
   if (check.type === 'dropOut') return { out: false, count: 0 };
-  if (['chord', 'saved', 'manual', 'gridHas', 'loopLoaded', 'reverseSlice', 'loopUndo', 'holdSeconds'].includes(check.type)) return false;
+  if (['tapRound', 'chord', 'saved', 'manual', 'gridHas', 'loopLoaded', 'reverseSlice', 'loopUndo', 'holdSeconds'].includes(check.type)) return false;
   if (check.type === 'distinctSlices' || check.type === 'homeHold') return [];
   if (check.type === 'echo') return { phrase: null, pos: 0, missed: false, rounds: 0, firstTry: 0 };
   if (check.type === 'resolve') return { last: null, pending: null, pairs: [] };
@@ -1500,6 +1525,9 @@ export function createChecker(lesson, saved) {
             if (!evt.enabled) next = { sawOff: true, done: false };
             else if (v.sawOff) next = { sawOff: true, done: true };
           }
+          break;
+        case 'tapRound':
+          if (evt.type === 'tapRound' && evt.clean && evt.level === c.level) next = true;
           break;
         case 'chord':
           if (evt.type === 'held' && matchesChord(evt.notes, c.chord)) next = true;

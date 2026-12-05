@@ -568,9 +568,9 @@ test('reverse reverb names the IK plugin when installed', () => {
 });
 
 test('lesson order: basics, then quick wins, then styles; every lesson placed once', () => {
-  assert.equal(LESSONS.length, 52);
+  assert.equal(LESSONS.length, 53);
   assert.ok(LESSONS.every(Boolean));
-  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 52);
+  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 53);
   assert.equal(lockReason('looping', {}), null); // a quick win: always open
   assert.deepEqual(SECTIONS.map((s) => s.title), ['Basics', 'Quick wins', 'Play by ear', 'GarageBand skills', 'Styles', 'Optional']);
   assert.equal(LESSONS[3].id, 'major-minor'); // right after the four chords
@@ -844,9 +844,9 @@ test('ear drills: every question has its answer among the choices', async () => 
   const { DRILLS, makeQuestion, streakDots } = await import('../web/ear.js');
   let seed = 7;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  assert.deepEqual(DRILLS.map((d) => d.id), ['major-minor', 'change', 'moods', 'home']);
+  assert.deepEqual(DRILLS.map((d) => d.id), ['major-minor', 'change', 'moods', 'home', 'tap']);
   const seen = {};
-  for (const d of DRILLS) {
+  for (const d of DRILLS.filter((x) => x.id !== 'tap')) {
     for (let i = 0; i < 200; i++) {
       const q = makeQuestion(d.id, rand);
       assert.ok(q.choices.includes(q.answer), `${d.id}: ${q.answer}`);
@@ -1214,3 +1214,55 @@ test('hearing a tune again restarts it; a visit later starts with no tune half-p
   assert.equal(later.values()[0].rounds, 2);
 });
 
+
+test('tap it back: on time, early, late, missed, extra and the saved delay', async () => {
+  const { judge } = await import('../web/rhythm.js');
+  // At 60 BPM a beat is one second, so hits 0 and 4 are at 0 s and 1 s.
+  assert.ok(judge([0, 4], [0, 1], 60).clean);
+  assert.equal(judge([4], [0.85], 60).results[4], 'early');
+  assert.equal(judge([4], [1.15], 60).results[4], 'late');
+  assert.equal(judge([4], [], 60).results[4], 'missed');
+  const twice = judge([4], [1, 1.05], 60);
+  assert.equal(twice.results[4], 'on');
+  assert.deepEqual(twice.extra, [4]);
+  assert.equal(twice.clean, false);
+  assert.ok(judge([4], [1.2], 60, 0.18).clean);
+});
+
+test('tap it back: delay setup rejects too few or uneven taps', async () => {
+  const { measureDelay } = await import('../web/rhythm.js');
+  const clicks = [0, 1, 2, 3, 4, 5, 6, 7];
+  assert.ok(Math.abs(measureDelay(clicks, clicks.map((c) => c + 0.12)) - 0.12) < 1e-9);
+  assert.equal(measureDelay(clicks, [0, 1, 2]), null);
+  assert.equal(measureDelay(clicks, clicks.map((c, i) => c + (i % 2 ? 0.3 : -0.3))), null);
+});
+
+test('tap it back: rhythms come from drum beats; clean runs hide boxes and open levels', async () => {
+  const r = await import('../web/rhythm.js');
+  assert.deepEqual(r.LEVELS.map((l) => l.rhythms.map((x) => x.hits)), [
+    [[0, 8], [4, 12], [0, 4, 8, 12]],
+    [[0, 6, 8], [0, 6, 12]],
+    [[0, 3, 6, 10, 11], [7, 14, 15]],
+  ]);
+  assert.equal(r.countWords([0, 6]).join(','), '1,,and,,2,,and,,3,,and,,4,,and,');
+  assert.equal(r.countWords([3]).slice(0, 4).join(' '), '1 e and a');
+  let s = r.freshTap();
+  s = r.afterRound(r.afterRound(s, true), true);
+  assert.ok(r.boxesHidden(s));
+  assert.equal(r.boxesHidden(r.afterRound(s, false)), false);
+  s = r.afterRound(s, true);
+  assert.deepEqual(s, { level: 1, open: 1, streak: 0 });
+  assert.deepEqual(r.afterRound(s, false), s);
+  assert.equal(r.chooseLevel(s, 2), s); // not open yet
+  assert.equal(r.chooseLevel(s, 0).open, 1);
+});
+
+test('tap it back: added later, so it never re-locks styles or pulls anyone back', () => {
+  const before = Object.fromEntries(SECTIONS[0].ids.filter((id) => id !== 'tap-it-back').map((id) => [id, 'done']));
+  assert.equal(lockReason('shoegaze', before), null);
+  assert.equal(firstUnfinished(before).id, 'build-a-beat');
+  const midway = { ...before };
+  delete midway.bittersweet;
+  delete midway.melody;
+  assert.equal(firstUnfinished(midway).id, 'tap-it-back');
+});
