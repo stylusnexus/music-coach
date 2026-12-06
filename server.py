@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Music Coach local server: serves the app, stores progress, sketches and gear,
-scans installed gear, and forwards questions to the coach model (LM Studio, or an
-API key the learner adds). Standard library only."""
+scans installed gear, and forwards questions to the coach model (a model on this
+Mac, or a service the learner adds). Standard library only."""
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import shutil
 import hashlib
 import http.client
@@ -121,6 +122,7 @@ SLOTS = ("reverb", "echo", "chorus", "amp", "grit", "eq", "comp", "master", "pla
 SAMPLE_FILE = re.compile(r"([A-G]#?)(-?\d)(?:_\d+)?\.wav$", re.I)
 NOTE_INDEX = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
 LMSTUDIO_CONFIG = Path.home() / ".lmstudio/.internal/http-server-config.json"
+BIONIC_CONFIG = Path.home() / ".lmstudio/apps/bionic/.internal/http-server-config.json"
 
 
 def app_version(root=None):
@@ -834,19 +836,14 @@ def rule_tag(name):
     return None
 
 
-def lmstudio(path, payload=None, timeout=120):
-    req = urllib.request.Request(
-        LMSTUDIO_URL + path,
-        data=json.dumps(payload).encode() if payload is not None else None,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read())
+def chat_models(ids):
+    """The ids that can chat: embedding and speech models cannot."""
+    return [i for i in ids if not any(word in i.lower() for word in ("embed", "phonon", "whisper", "tts"))]
 
 
 def pick_model(ids):
-    """Embedding models cannot chat; coding models answer music questions poorly."""
-    chat = [i for i in ids if "embed" not in i.lower()]
+    """Coding models answer music questions poorly."""
+    chat = chat_models(ids)
     general = [i for i in chat if "coder" not in i.lower()]
     return (general or chat or [None])[0]
 
@@ -857,21 +854,91 @@ LMSTUDIO_DOWN = {
 }
 
 
-def chat_model():
+def is_loopback(url):
     try:
-        model = LMSTUDIO_MODEL or pick_model([m["id"] for m in lmstudio("/v1/models", timeout=3)["data"]])
-    except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError):
+        return urllib.parse.urlsplit(url).hostname in ("localhost", "127.0.0.1", "::1")
+    except ValueError:
+        return False
+
+
+def lmstudio_address():
+    return LMSTUDIO_URL.rstrip("/") + "/v1"
+
+
+def is_lmstudio(url):
+    same = lambda u: u.rstrip("/").replace("//127.0.0.1:", "//localhost:")
+    return same(url) == same(lmstudio_address())
+
+
+def local_models(base, key="", timeout=3):
+    """The models a server lists. None when nothing answers there, False when it answers
+    with an error, an empty list when it answers with something else. Redirects are not
+    followed, and an address on this Mac is never reached through a proxy."""
+    direct = [urllib.request.ProxyHandler({})] if is_loopback(base) else []
+    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=tls_context()), *direct)
+    try:
+        req = urllib.request.Request(
+            base.rstrip("/") + "/models", headers={"Authorization": f"Bearer {key}"} if key else {}
+        )
+        with opener.open(req, timeout=timeout) as resp:
+            data = json.loads(resp.read(1_000_000))["data"]
+        return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)]
+    except urllib.error.HTTPError:
+        return False
+    except (ValueError, KeyError, TypeError):
+        return []
+    except (OSError, http.client.HTTPException):
         return None
-    return model
+
+
+def local_candidates():
+    """Where AI apps on a Mac usually listen, as (name, address). A name of None means
+    the port alone doesn't say which app it is."""
+    try:
+        bionic = int(json.loads(BIONIC_CONFIG.read_text())["port"])
+    except (OSError, ValueError, KeyError, TypeError):
+        bionic = 1235
+    found = [("Bionic", f"http://localhost:{bionic}/v1")]
+    if is_loopback(LMSTUDIO_URL):
+        found.append(("LM Studio", lmstudio_address()))
+    return found + [
+        (None, "http://localhost:11434/v1"),
+        (None, "http://localhost:11435/v1"),
+        ("oMLX", "http://localhost:11460/v1"),
+    ]
+
+
+def asks_for_models(base):
+    """Whether to ask an address for its models: one on this Mac, or LM Studio's, which
+    LMSTUDIO_URL can put on another machine."""
+    return is_loopback(base) or is_lmstudio(base)
+
+
+def find_local_ai(candidates=None, timeout=1.5):
+    """The AI servers running on this Mac that offer a chat model. No key is sent."""
+    candidates = local_candidates() if candidates is None else candidates
+    unique = {base: name for name, base in reversed(candidates)}
+    bases = list(dict.fromkeys(base for _, base in candidates))
+    with ThreadPoolExecutor(max_workers=len(bases) or 1) as pool:
+        answers = list(pool.map(lambda base: local_models(base, timeout=timeout), bases))
+    servers = []
+    for base, models in zip(bases, answers):
+        ids = chat_models([m["id"] for m in models or []])
+        if not ids:
+            continue
+        # Ollama marks models from its own library this way.
+        ollama = any(m.get("owned_by") == "library" for m in models)
+        servers.append({"name": unique[base] or ("Ollama" if ollama else "Local model server"), "baseUrl": base, "models": ids})
+    return servers
 
 
 PROVIDERS = {
-    "local": {"label": "LM Studio"},
     "openai": {"label": "OpenAI", "url": "https://api.openai.com/v1", "model": "gpt-5-nano"},
     "anthropic": {"label": "Anthropic", "url": "https://api.anthropic.com/v1", "model": "claude-haiku-4-5-20251001"},
     "other": {"label": "Your model service"},
 }
-NO_MODEL = " Or add an API key: press Coach model at the top."
+NO_MODEL = " Or pick another model: press Coach model at the top."
+LOCAL_DOWN = "The model service on this Mac isn't answering with a model. Start it and load one."
 JSON_ONLY = "\n\nReply with only the JSON object, no other text."
 
 
@@ -883,14 +950,22 @@ class CoachError(Exception):
     """The model was asked and something went wrong."""
 
 
-def coach_settings():
+def saved_coach():
     try:
         raw = json.loads((DATA / "coach.json").read_text())
     except (OSError, ValueError):
-        raw = {}
-    raw = raw if isinstance(raw, dict) else {}
+        return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def coach_settings():
+    raw = saved_coach()
+    if raw.get("provider") not in PROVIDERS:
+        # Nothing saved, or the former LM Studio choice: LM Studio's address, with the
+        # model picked from what it has loaded. No key was ever sent there.
+        return {"provider": "other", "model": "", "baseUrl": lmstudio_address(), "apiKey": ""}
     return {
-        "provider": raw.get("provider") if raw.get("provider") in PROVIDERS else "local",
+        "provider": raw["provider"],
         "model": str(raw.get("model") or "").strip()[:100],
         "baseUrl": str(raw.get("baseUrl") or "").strip()[:300],
         "apiKey": str(raw.get("apiKey") or "").strip(),
@@ -907,10 +982,12 @@ def save_coach(body):
 def _save_coach(body):
     old = coach_settings()
     body = body if isinstance(body, dict) else {}
+    if body.get("provider") not in PROVIDERS:
+        raise ValueError("Pick which model answers.")
     new = {
-        "provider": body.get("provider") if body.get("provider") in PROVIDERS else "local",
+        "provider": body["provider"],
         "model": " ".join(str(body.get("model") or "").split())[:100],
-        "baseUrl": str(body.get("baseUrl") or "").strip()[:300] if body.get("provider") == "other" else "",
+        "baseUrl": str(body.get("baseUrl") or "").strip()[:300] if body["provider"] == "other" else "",
     }
     if new["provider"] == "other" and not re.match(r"https?://", new["baseUrl"]):
         raise ValueError("The address must start with http:// or https://.")
@@ -926,12 +1003,17 @@ def _save_coach(body):
 
 
 def coach_ready(settings):
-    """Whether a question would reach a model: LM Studio answering, or a key saved."""
-    if settings["provider"] == "local":
-        return chat_model() is not None
-    if settings["provider"] == "other":
-        return bool(settings["baseUrl"])
-    return bool(settings["apiKey"])
+    """Whether a question would reach a model: a key saved, or an address that, when it
+    is on this Mac or is LM Studio's, lists its models without an error."""
+    if settings["provider"] != "other":
+        return bool(settings["apiKey"])
+    base = settings["baseUrl"]
+    if not asks_for_models(base):
+        return bool(base)
+    models = local_models(base, settings["apiKey"])
+    if not isinstance(models, list):
+        return False
+    return bool(settings["model"] or (LMSTUDIO_MODEL and is_lmstudio(base)) or pick_model([m["id"] for m in models]))
 
 
 def public_coach(settings):
@@ -941,6 +1023,7 @@ def public_coach(settings):
         "model": settings["model"],
         "baseUrl": settings["baseUrl"],
         "hasKey": bool(settings["apiKey"]),
+        "addressSaved": saved_coach().get("provider") == "other" and bool(saved_coach().get("baseUrl")),
         "ready": coach_ready(settings),
         "defaults": {k: v.get("model", "") for k, v in PROVIDERS.items()},
     }
@@ -1033,28 +1116,24 @@ def check_for_update(current=None, fetch=None):
 
 
 def complete(system, user, max_tokens, temperature, schema=None, timeout=120):
-    """One reply from the coach's model: LM Studio, or the service your key is for.
+    """One reply from the coach's model: one on this Mac, or the service you picked.
     Returns (message, model); message has "content" and, from reasoning models,
     sometimes "reasoning_content"."""
     s = coach_settings()
     p = s["provider"]
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    if p == "local":
-        model = chat_model()
-        if not model:
-            raise CoachOff(LMSTUDIO_DOWN["error"] + NO_MODEL)
-        payload = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
-        if schema:
-            payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
-        try:
-            return lmstudio("/v1/chat/completions", payload, timeout=timeout)["choices"][0]["message"], model
-        except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError) as exc:
-            raise CoachError(f"LM Studio returned an error: {exc}") from exc
-
-    label = PROVIDERS[p]["label"]
+    lm = p == "other" and is_lmstudio(s["baseUrl"])
+    label = "LM Studio" if lm else PROVIDERS[p]["label"]
     if not s["apiKey"] and p != "other":
         raise CoachOff(f"Add your {label} API key: press Coach model at the top.")
-    model = s["model"] or PROVIDERS[p].get("model", "")
+    model = s["model"] or PROVIDERS[p].get("model", "") or (LMSTUDIO_MODEL if lm else "")
+    if p == "other" and asks_for_models(s["baseUrl"]):
+        models = local_models(s["baseUrl"], s["apiKey"])
+        # An error answer (False) still lets a named model be tried, to show the real error.
+        if models:
+            model = model or pick_model([m["id"] for m in models])
+        if models is None or not model:
+            raise CoachOff((LMSTUDIO_DOWN["error"] if lm else LOCAL_DOWN) + NO_MODEL)
     if not model:
         raise CoachOff("Type the model's name: press Coach model at the top.")
     if p == "anthropic":
@@ -1080,7 +1159,9 @@ def complete(system, user, max_tokens, temperature, schema=None, timeout=120):
     else:
         payload["max_tokens"] = max_tokens
         payload["temperature"] = temperature
-        if schema:
+        if schema and lm:
+            payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
+        elif schema:
             messages[0]["content"] += JSON_ONLY
     base = PROVIDERS["openai"]["url"] if p == "openai" else s["baseUrl"].rstrip("/")
     headers = {"Authorization": f"Bearer {s['apiKey']}"} if s["apiKey"] else {}
@@ -1424,6 +1505,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {**scan_gear(), **prefs, "added": added, "folders": folders, "tags": TAGS, "home": str(Path.home()), "copiesDir": str(DATA / "WAV copies")})
         if self.path == "/api/coach":
             return self.send_json(200, public_coach(coach_settings()))
+        if self.path == "/api/coach/local":
+            return self.send_json(200, find_local_ai())
         if self.path == "/api/version":
             return self.send_json(200, {"version": VERSION, "build": BUILD})
         if self.path == "/api/drumkits":

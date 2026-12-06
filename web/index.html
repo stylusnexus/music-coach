@@ -262,7 +262,9 @@
           <button id="ask" class="primary">Ask</button>
           <button id="next-step">What should I do next?</button>
         </div>
+        <button type="button" class="answer-copy ghost" title="Copy answer" aria-label="Copy answer" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h1.5"/></svg></button>
         <div id="answer" class="answer" hidden></div>
+        <button type="button" class="answer-copy ghost" title="Copy answer" aria-label="Copy answer" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h1.5"/></svg></button>
       </section>
       <section class="scores">
         <h2>Recent scores</h2>
@@ -379,11 +381,15 @@
     <p class="muted">The coach model answers questions and writes the summary under a take's scores. The scores, lessons and everything else work without it.</p>
     <fieldset class="coach-providers">
       <legend>Which model answers</legend>
-      <label><input type="radio" name="coach-provider" value="local"> A model on this Mac, in LM Studio</label>
       <label><input type="radio" name="coach-provider" value="openai"> OpenAI, with your API key</label>
       <label><input type="radio" name="coach-provider" value="anthropic"> Anthropic, with your API key</label>
-      <label><input type="radio" name="coach-provider" value="other"> Another service that works like OpenAI's (Ollama, OpenRouter…)</label>
+      <label><input type="radio" name="coach-provider" value="other"> Another service that works like OpenAI's (Bionic, Ollama, OpenRouter…)</label>
     </fieldset>
+    <div id="coach-find-row">
+      <button id="coach-find" type="button">Find AI on this Mac</button>
+      <span id="coach-find-status" class="muted small" aria-live="polite"></span>
+      <div id="coach-found"></div>
+    </div>
     <div id="coach-url-row" class="coach-row"><label for="coach-url">Address</label><input id="coach-url" placeholder="http://localhost:11434/v1" autocomplete="off"></div>
     <div id="coach-key-row" class="coach-row"><label for="coach-key">API key</label><input id="coach-key" type="password" placeholder="Paste your key" autocomplete="off"><span id="coach-key-state" class="muted small"></span><button id="coach-forget" type="button" class="ghost">Forget key</button></div>
     <div id="coach-model-row" class="coach-row"><label for="coach-model">Model</label><input id="coach-model" autocomplete="off"><span id="coach-model-hint" class="muted small"></span></div>
