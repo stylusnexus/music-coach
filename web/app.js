@@ -2937,8 +2937,9 @@ async function ask() {
   out.hidden = false;
   out.classList.remove('error');
   out.textContent = 'Thinking… (this can take 10–30 seconds)';
-  const copy = $('answer-copy');
-  copy.hidden = true;
+  const copies = [...document.querySelectorAll('.answer-copy')];
+  const icons = copies.map((b) => (b.dataset.icon ||= b.innerHTML));
+  copies.forEach((b, n) => { b.hidden = true; b.innerHTML = icons[n]; });
   $('ask').disabled = true;
   try {
     const res = await fetch('/api/ask', {
@@ -2949,16 +2950,18 @@ async function ask() {
     const body = await res.json();
     out.textContent = body.answer || body.error;
     out.classList.toggle('error', !res.ok);
-    copy.hidden = !res.ok;
-    copy.textContent = 'Copy';
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(body.answer);
-        copy.textContent = 'Copied';
-      } catch {
-        copy.textContent = 'Could not copy';
-      }
-    };
+    copies.forEach((b, n) => {
+      b.hidden = !res.ok;
+      b.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(body.answer);
+          b.textContent = '✓';
+        } catch {
+          b.textContent = '✗';
+        }
+        setTimeout(() => { b.innerHTML = icons[n]; }, 1500);
+      };
+    });
   } catch {
     out.textContent = 'The Music Coach server is not running. Start it with ./music-coach';
     out.classList.add('error');
