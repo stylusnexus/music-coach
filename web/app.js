@@ -3429,18 +3429,52 @@ function openGear(welcome) {
 
 // ---------- coach settings ----------
 
-let coach = { provider: 'local', model: '', baseUrl: '', hasKey: false, defaults: {} };
+let coach = { provider: 'other', model: '', baseUrl: '', hasKey: false, defaults: {} };
 
 function renderCoach() {
   const p = document.querySelector('input[name="coach-provider"]:checked')?.value || coach.provider;
-  $('coach-key-row').hidden = p === 'local';
+  $('coach-find-row').hidden = p !== 'other';
   $('coach-url-row').hidden = p !== 'other';
-  $('coach-model-row').hidden = p === 'local';
   const sameService = p === coach.provider;
   $('coach-key-state').textContent = sameService && coach.hasKey ? 'A key is saved. Paste a new one to replace it.' : p === 'other' ? 'Only if the service needs one.' : '';
   $('coach-forget').hidden = !(sameService && coach.hasKey);
   const def = coach.defaults[p];
-  $('coach-model-hint').textContent = def ? `Leave empty for ${def}, a small, cheap model.` : 'The model name your service uses.';
+  $('coach-model-hint').textContent = def ? `Leave empty for ${def}, a small, cheap model.` : 'The model name your service uses. For a service on this Mac, you can leave it empty.';
+}
+
+// Look for AI apps running on this Mac. Picking one fills the form; Save stores it.
+let findRun = 0; // only the newest search may show its result
+
+async function findLocalAi() {
+  const run = ++findRun;
+  const status = $('coach-find-status');
+  $('coach-find').disabled = true;
+  $('coach-found').replaceChildren();
+  status.textContent = 'Looking…';
+  const found = await loadJson('/api/coach/local', null);
+  if (run !== findRun) return;
+  $('coach-find').disabled = false;
+  if (!found) {
+    status.textContent = 'Could not look. Try again.';
+    return;
+  }
+  status.textContent = found.length ? 'Pick one, then press Save.' : 'No AI found running on this Mac. Start your AI app, then try again.';
+  for (const server of found) {
+    for (const model of server.models) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${server.name}: ${model}`;
+      b.onclick = () => {
+        document.querySelector('input[name="coach-provider"][value="other"]').checked = true;
+        $('coach-url').value = server.baseUrl;
+        $('coach-model').value = model;
+        $('coach-key').value = '';
+        renderCoach();
+        status.textContent = `Filled in ${server.name}. Press Save to keep it.`;
+      };
+      $('coach-found').append(b);
+    }
+  }
 }
 
 async function openCoach(welcome = false) {
@@ -3454,8 +3488,13 @@ async function openCoach(welcome = false) {
   $('coach-url').value = coach.baseUrl;
   $('coach-key').value = '';
   $('coach-status').textContent = '';
+  findRun++; // drop a search still running from the last time the window was open
+  $('coach-find').disabled = false;
+  $('coach-found').replaceChildren();
+  $('coach-find-status').textContent = '';
   renderCoach();
   $('coach-dialog').showModal();
+  if (coach.provider === 'other' && coach.addressSaved === false) findLocalAi();
 }
 
 async function saveCoach(extra = {}) {
@@ -3497,6 +3536,7 @@ function wireCoach() {
     renderCoachTop();
   });
   for (const r of document.querySelectorAll('input[name="coach-provider"]')) r.onchange = renderCoach;
+  $('coach-find').onclick = findLocalAi;
   $('coach-save').onclick = async () => {
     if (await saveCoach()) $('coach-status').textContent = 'Saved.';
   };

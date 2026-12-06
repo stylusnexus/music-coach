@@ -140,13 +140,16 @@ The coach model answers your questions ("why does my chord sound muddy?") and
 writes a short summary under a take's scores. Press **Coach model** at the top
 of the app to pick one:
 
-- **A model on your Mac**, in [LM Studio](https://lmstudio.ai): load a model,
-  open the Developer tab, and switch the server on. Free, and nothing leaves
-  your Mac.
 - **OpenAI or Anthropic**: paste your own API key. The defaults are small, cheap
   models (gpt-5-nano, Claude Haiku 4.5), well under a cent per question.
-- **Another service that works like OpenAI's**, such as Ollama or OpenRouter:
-  its address, the model name, and a key if it needs one.
+- **Another service that works like OpenAI's**, such as Bionic, Ollama or
+  OpenRouter: its address, the model name, and a key if it needs one.
+
+For a model on your Mac, press **Find AI on this Mac**. It looks for Bionic,
+[LM Studio](https://lmstudio.ai), Ollama and oMLX where they usually listen,
+and fills in the one you pick. Press **Save** to keep it. Free, and nothing
+leaves your Mac. In LM Studio, first load a model, open the Developer tab, and
+switch the server on.
 
 Your key is saved only on your Mac, readable by your account only, and sent
 only to the service you picked. Without any model, the lessons, the studio
@@ -181,8 +184,8 @@ in local files. The app goes online only in three cases:
   gets your questions and your take's numbers. To sort plugins the app
   doesn't recognise, it also gets their names, makers and type (instrument
   or effect), once each, plus the names of gear you add by hand. Your
-  folders, samples, sketches and recordings are never sent. With LM Studio,
-  none of this leaves your Mac;
+  folders, samples, sketches and recordings are never sent. With a model on your
+  Mac, none of this leaves your Mac;
 - when you press **Hear it** on a style, which loads that track's player from
   Bandcamp. Bandcamp, and the analytics its player uses, see that visit.
   Nothing loads until you press it;
