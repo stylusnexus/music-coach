@@ -145,13 +145,15 @@ sounds and GarageBand's, and every check must tick.
   request whose Host is not `localhost:<port>` or `127.0.0.1:<port>`, or
   whose Origin is another site. Keep both checks on every route.
 - The coach API key is written with `write_json(..., private=True)` (mode
-  0600) and is sent only to the provider the user chose (LM Studio, OpenAI,
-  Anthropic, or their own OpenAI-compatible address). Never log it, return
-  it to the page, or send it anywhere else.
+  0600) and is sent only to the provider the user chose (OpenAI, Anthropic, or their
+  own OpenAI-compatible address, local or not). Never log it, return it to
+  the page, or send it anywhere else.
 - No analytics, no accounts. Nothing uploads the user's folders, samples,
   sketches or recordings. The only network calls are to the chosen coach
   model, Bandcamp's player when the user presses Hear it, and GitHub's
   latest-release address when the user presses Check for updates in About.
+  Find AI on this Mac also asks fixed loopback ports for their model list,
+  without any key.
   Nothing checks for updates on its own.
 - User data lives outside the app bundle, so replacing the app keeps it.
   `packaging/build.sh` copies only `server.py` and `web/`.
