@@ -3459,22 +3459,26 @@ async function findLocalAi() {
     return;
   }
   status.textContent = found.length ? 'Pick one, then press Save.' : 'No AI found running on this Mac. Start your AI app, then try again.';
-  for (const server of found) {
-    for (const model of server.models) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = `${server.name}: ${model}`;
-      b.onclick = () => {
-        document.querySelector('input[name="coach-provider"][value="other"]').checked = true;
-        $('coach-url').value = server.baseUrl;
-        $('coach-model').value = model;
-        $('coach-key').value = '';
-        renderCoach();
-        status.textContent = `Filled in ${server.name}. Press Save to keep it.`;
-      };
-      $('coach-found').append(b);
-    }
-  }
+  if (!found.length) return;
+  const choices = found.flatMap((server) => server.models.map((model) => ({ server, model })));
+  const list = document.createElement('select');
+  list.setAttribute('aria-label', 'AI found on this Mac');
+  list.append(new Option('Choose a model…', ''));
+  choices.forEach(({ server, model }, i) => {
+    const current = server.baseUrl === $('coach-url').value && model === $('coach-model').value;
+    list.append(new Option(`${server.name}: ${model}`, String(i), current, current));
+  });
+  list.onchange = () => {
+    if (!list.value) return;
+    const { server, model } = choices[Number(list.value)];
+    document.querySelector('input[name="coach-provider"][value="other"]').checked = true;
+    $('coach-url').value = server.baseUrl;
+    $('coach-model').value = model;
+    $('coach-key').value = '';
+    renderCoach();
+    status.textContent = `Filled in ${server.name}. Press Save to keep it.`;
+  };
+  $('coach-found').replaceChildren(list);
 }
 
 async function openCoach(welcome = false) {
