@@ -2937,6 +2937,8 @@ async function ask() {
   out.hidden = false;
   out.classList.remove('error');
   out.textContent = 'Thinking… (this can take 10–30 seconds)';
+  const copy = $('answer-copy');
+  copy.hidden = true;
   $('ask').disabled = true;
   try {
     const res = await fetch('/api/ask', {
@@ -2947,6 +2949,16 @@ async function ask() {
     const body = await res.json();
     out.textContent = body.answer || body.error;
     out.classList.toggle('error', !res.ok);
+    copy.hidden = !res.ok;
+    copy.textContent = 'Copy';
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(body.answer);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Could not copy';
+      }
+    };
   } catch {
     out.textContent = 'The Music Coach server is not running. Start it with ./music-coach';
     out.classList.add('error');
