@@ -451,3 +451,17 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .update p { margin: 6px 0; }
 #update-status:empty { display: none; }
 #update-status { background: var(--panel-2); border-radius: 8px; padding: 8px 12px; }
+
+/* Tap it back */
+.tap-panel[hidden] { display: none; }
+.tap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.tap-row button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tap-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: 12px; }
+.tap-cell { display: flex; flex-direction: column; gap: 2px; min-height: 62px; }
+.tap-cell:nth-child(4n + 1) { border-left: 2px solid var(--line); }
+.tap-box { height: 24px; border: 1px solid var(--line); border-radius: 4px; }
+.tap-cell.hit .tap-box { background: var(--accent); }
+.tap-cell.on-time .tap-box { background: var(--good); }
+.tap-cell.early .tap-box, .tap-cell.late .tap-box { background: #d9a441; }
+.tap-cell.missed .tap-box, .tap-cell.extra .tap-box { background: var(--rec); }
+.tap-cell small { font-size: 9px; overflow-wrap: anywhere; }

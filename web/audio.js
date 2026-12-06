@@ -616,13 +616,13 @@ export class Engine {
     return buf;
   }
 
-  drum(kind, time, accent = 1) {
+  drum(kind, time, accent = 1, out = this.drumBus) {
     const ctx = this.ctx;
     // A ghost note is a snare played softly; the caller passes the low accent.
     if (kind === 'ghost') kind = 'snare';
     if (kind === 'gated') {
       // Gated reverb: the snare, then a burst of noise that holds and cuts off dead.
-      this.drum('snare', time, accent * 1.2);
+      this.drum('snare', time, accent * 1.2, out);
       const src = ctx.createBufferSource();
       src.buffer = this.noise;
       const lp = ctx.createBiquadFilter();
@@ -633,13 +633,13 @@ export class Engine {
       gate.gain.linearRampToValueAtTime(0.28 * accent, time + 0.01);
       gate.gain.setValueAtTime(0.22 * accent, time + 0.2);
       gate.gain.linearRampToValueAtTime(0, time + 0.23);
-      src.connect(lp).connect(gate).connect(this.drumBus);
+      src.connect(lp).connect(gate).connect(out);
       src.start(time);
       src.stop(time + 0.25);
       return;
     }
     const g = ctx.createGain();
-    g.connect(this.drumBus);
+    g.connect(out);
     if (kind === 'kick' && !this.drumKits[this.kit]?.kick) {
       const o = ctx.createOscillator();
       o.frequency.setValueAtTime(120, time);
@@ -694,7 +694,7 @@ export class Engine {
         const bg = ctx.createGain();
         bg.gain.setValueAtTime(0.35 * accent, time);
         bg.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
-        body.connect(bg).connect(this.drumBus);
+        body.connect(bg).connect(out);
         body.start(time);
         body.stop(time + 0.12);
       }

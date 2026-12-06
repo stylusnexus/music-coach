@@ -32,7 +32,7 @@ you.
 
 ## What's inside
 
-- **52 short lessons in six sections.**
+- **53 short lessons in six sections.**
   - **Basics:** your first chord, four chords that carry a song, major and
     minor, letting an arpeggiator do the picking, a drum machine, 7th chords,
     recording a sketch, and taking it to GarageBand.

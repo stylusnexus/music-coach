@@ -10,9 +10,11 @@ import { KEY_MODES, degreeOf, echoPhrase, isResolution, parseKey } from './music
 import { SLOTS, gearTags, groupPlugins, searchGear, slotFor, unlabelled } from './gear.js';
 import { compareCards, comparePairs, measureTake, scoreAreas } from './takes.js';
 import { DRILLS, makeQuestion, streakDots } from './ear.js';
+import { afterRound, boxesHidden, chooseLevel, freshTap } from './rhythm.js';
+import { createTapback } from './tapback.js';
 import { INTERVALS, KEY_TEXT, MAJOR_MINOR, STYLE_CHORDS } from './chords.js';
 import { Looper } from './looper.js';
-import { LESSONS, LISTEN, PICKER_ORDER, SECTIONS, STYLE_INFO, bandcampEmbed, matchesGear, createChecker, firstUnfinished, fitChecks, keyForLesson, lessonHighlightPcs, lessonPath, lockReason, missingBetterWith, resolveGear, varietyNudge } from './lessons.js';
+import { LESSONS, LISTEN, PICKER_ORDER, SECTIONS, STYLE_INFO, bandcampEmbed, matchesGear, createChecker, firstUnfinished, fitChecks, keyForLesson, lessonHighlightPcs, lessonPath, lockReason, missingBetterWith, resolveGear, varietyNudge, skipAsLate } from './lessons.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY_LOW = 48;
@@ -501,6 +503,7 @@ function wireWelcome() {
 
 function openLesson(id) {
   endPreview();
+  stopTapping();
   lesson = LESSONS.find((l) => l.id === id) || LESSONS[0];
   progress.current = lesson.id;
   checker = createChecker(fitChecks(lesson, lessonEnv()), progress.checks[lesson.id]);
@@ -755,6 +758,7 @@ function renderEarPanel() {
 function renderChecks() {
   renderSteps();
   renderEarPanel();
+  renderTapLesson();
   renderPip();
   const ul = $('lesson-checks');
   ul.innerHTML = '';
@@ -803,7 +807,7 @@ function nextOpenLesson() {
   const picked = lessonPath(progress.styles || []);
   const path = picked.includes(lesson) ? picked : LESSONS;
   const here = path.indexOf(lesson);
-  return path.slice(here + 1).find((l) => !lockReason(l.id, progress.completed, progress.unlocked));
+  return path.slice(here + 1).find((l) => !skipAsLate(l.id, progress.completed) && !lockReason(l.id, progress.completed, progress.unlocked));
 }
 
 // Every musical event goes through here so lesson checks can tick.
@@ -981,6 +985,8 @@ function renderKeyPicker() {
 const lockMap = new Map(); // physical key -> note actually played
 
 function inputOn(n, vel) {
+  // While a rhythm round is listening, a key is a tap, not a note.
+  if (tapping()) return;
   const key = currentKey();
   const played = state.scaleLock && key ? snapToKey(n, key.root, key.mode) : n;
   lockMap.set(n, played);
@@ -1063,6 +1069,73 @@ function wireFinder() {
   };
 }
 
+// ---------- tap it back ----------
+
+const tapDelay = () => progress.tapDelay ?? null;
+const saveTapDelay = (s) => {
+  progress.tapDelay = s;
+  saveProgress();
+};
+
+// Silence the app's own drums and click while a round plays, then put them back.
+let beforeQuiet = null;
+function quietForTaps(on) {
+  if (on && !beforeQuiet) {
+    beforeQuiet = { drums: state.drums, click: state.click, drumsWaiting: state.drumsWaiting };
+    Object.assign(state, { drums: false, click: false, drumsWaiting: false });
+    latch.clear();
+    engine.allOff();
+  } else if (!on && beforeQuiet) {
+    Object.assign(state, beforeQuiet);
+    beforeQuiet = null;
+  }
+  renderStudio();
+}
+
+const tapHost = { engine: () => engine, delay: tapDelay, saveDelay: saveTapDelay, quiet: quietForTaps };
+
+// The lesson plays the level of its first unticked check and always shows the boxes.
+const lessonLevel = () => {
+  const done = checker.progress();
+  const i = lesson.checks.findIndex((c, n) => c.type === 'tapRound' && !done[n].done);
+  return i < 0 ? lesson.checks.at(-1).level : lesson.checks[i].level;
+};
+const lessonTap = createTapback($('lesson-tap'), {
+  ...tapHost,
+  level: () => ({ index: lessonLevel(), hidden: false, open: lessonLevel() }),
+  pickLevel: null,
+  finished: (clean, level) => emit({ type: 'tapRound', clean, level }),
+});
+
+const drillState = () => (progress.tap ??= freshTap());
+const drillTap = createTapback($('ear-tap'), {
+  ...tapHost,
+  level: () => ({ index: drillState().level, hidden: boxesHidden(drillState()), open: drillState().open }),
+  pickLevel: (i) => {
+    progress.tap = chooseLevel(drillState(), i);
+    saveProgress();
+  },
+  finished: (clean) => {
+    progress.tap = afterRound(drillState(), clean);
+    earHistory('tap').push(clean);
+    saveProgress();
+    renderDots();
+  },
+});
+
+const tapping = () => drillTap.tap() || lessonTap.tap();
+
+function stopTapping() {
+  lessonTap.stop();
+  drillTap.stop();
+}
+
+function renderTapLesson() {
+  const on = lesson.checks.some((c) => c.type === 'tapRound');
+  $('lesson-tap').hidden = !on;
+  if (on) lessonTap.render();
+}
+
 // ---------- ear lab ----------
 
 const ear = { drill: DRILLS[0].id, q: null, answered: false };
@@ -1083,6 +1156,10 @@ function playQuestion() {
 }
 
 function newQuestion() {
+  stopTapping();
+  if (ear.drill === 'tap') return showTapDrill();
+  $('ear-tap').hidden = true;
+  $('ear-play').hidden = false;
   ear.q = makeQuestion(ear.drill);
   ear.answered = false;
   $('ear-feedback').textContent = '';
@@ -1113,6 +1190,24 @@ function answer(choice, button) {
     next.onclick = newQuestion;
     $('ear-feedback').append(' ', next);
   }
+}
+
+// The tap drill has its own buttons, and waits for the lesson that teaches counting.
+function showTapDrill() {
+  ear.q = null;
+  $('ear-play').hidden = true;
+  $('ear-feedback').textContent = '';
+  renderEar();
+  const open = Boolean(progress.completed['tap-it-back']);
+  $('ear-tap').hidden = !open;
+  if (open) return drillTap.render();
+  $('ear-intro').textContent = 'This drill opens after the lesson "Tap the beat back", which teaches the counting.';
+  const go = Object.assign(document.createElement('button'), { className: 'primary', textContent: 'Go to that lesson' });
+  go.onclick = () => {
+    $('ear-dialog').close();
+    openLesson('tap-it-back');
+  };
+  $('ear-feedback').replaceChildren(go);
 }
 
 function renderDots() {
@@ -1156,6 +1251,7 @@ function renderEarButton() {
 // Locked: say why, and offer the way in, instead of a button that does nothing.
 function showEarLocked() {
   const number = LESSONS.findIndex((l) => l.id === 'major-minor') + 1;
+  $('ear-tap').hidden = true;
   $('ear-tabs').innerHTML = '';
   $('ear-intro').textContent = `The Ear lab opens after lesson ${number}, "Major and minor: happy and sad". Its drills start with telling major from minor, so that lesson comes first.`;
   $('ear-choices').innerHTML = '';
@@ -1848,6 +1944,11 @@ function setFreeTime(on) {
 
 // Silence everything: held notes, the latched arpeggio chord, and the drums.
 function stopAll() {
+  // End any rhythm round without putting the drums and click back.
+  beforeQuiet = null;
+  stopTapping();
+  if (!$('lesson-tap').hidden) lessonTap.render();
+  if (!$('ear-tap').hidden) drillTap.render();
   finderStop();
   if (prog.playing) {
     prog.playing = false;
@@ -3648,9 +3749,9 @@ async function boot() {
   $('ear-btn').onclick = () => {
     $('ear-dialog').showModal();
     if (!earUnlocked()) return showEarLocked();
-    $('ear-play').hidden = false;
     newQuestion();
   };
+  $('ear-dialog').addEventListener('close', () => drillTap.stop());
   $('ear-play').onclick = playQuestion;
   $('key-select').onchange = (e) => {
     progress.key = e.target.value || null;

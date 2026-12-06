@@ -568,9 +568,9 @@ test('reverse reverb names the IK plugin when installed', () => {
 });
 
 test('lesson order: basics, then quick wins, then styles; every lesson placed once', () => {
-  assert.equal(LESSONS.length, 52);
+  assert.equal(LESSONS.length, 53);
   assert.ok(LESSONS.every(Boolean));
-  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 52);
+  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 53);
   assert.equal(lockReason('looping', {}), null); // a quick win: always open
   assert.deepEqual(SECTIONS.map((s) => s.title), ['Basics', 'Quick wins', 'Play by ear', 'GarageBand skills', 'Styles', 'Optional']);
   assert.equal(LESSONS[3].id, 'major-minor'); // right after the four chords
@@ -844,9 +844,9 @@ test('ear drills: every question has its answer among the choices', async () => 
   const { DRILLS, makeQuestion, streakDots } = await import('../web/ear.js');
   let seed = 7;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  assert.deepEqual(DRILLS.map((d) => d.id), ['major-minor', 'change', 'moods', 'home']);
+  assert.deepEqual(DRILLS.map((d) => d.id), ['major-minor', 'change', 'moods', 'home', 'tap']);
   const seen = {};
-  for (const d of DRILLS) {
+  for (const d of DRILLS.filter((x) => x.id !== 'tap')) {
     for (let i = 0; i < 200; i++) {
       const q = makeQuestion(d.id, rand);
       assert.ok(q.choices.includes(q.answer), `${d.id}: ${q.answer}`);
@@ -1214,3 +1214,238 @@ test('hearing a tune again restarts it; a visit later starts with no tune half-p
   assert.equal(later.values()[0].rounds, 2);
 });
 
+
+test('tap it back: on time, early, late, missed, extra and the saved delay', async () => {
+  const { judge } = await import('../web/rhythm.js');
+  // At 60 BPM a beat is one second, so hits 0 and 4 are at 0 s and 1 s.
+  assert.ok(judge([0, 4], [0, 1], 60).clean);
+  assert.equal(judge([4], [0.85], 60).results[4], 'early');
+  assert.equal(judge([4], [1.15], 60).results[4], 'late');
+  assert.equal(judge([4], [], 60).results[4], 'missed');
+  const twice = judge([4], [1, 1.05], 60);
+  assert.equal(twice.results[4], 'on');
+  assert.deepEqual(twice.extra, [4]);
+  assert.equal(twice.clean, false);
+  assert.ok(judge([4], [1.2], 60, 0.18).clean);
+});
+
+test('tap it back: delay setup rejects too few or uneven taps', async () => {
+  const { measureDelay } = await import('../web/rhythm.js');
+  const clicks = [0, 1, 2, 3, 4, 5, 6, 7];
+  assert.ok(Math.abs(measureDelay(clicks, clicks.map((c) => c + 0.12)) - 0.12) < 1e-9);
+  assert.equal(measureDelay(clicks, [0, 1, 2]), null);
+  assert.equal(measureDelay(clicks, clicks.map((c, i) => c + (i % 2 ? 0.3 : -0.3))), null);
+});
+
+test('tap it back: rhythms come from drum beats; clean runs hide boxes and open levels', async () => {
+  const r = await import('../web/rhythm.js');
+  assert.deepEqual(r.LEVELS.map((l) => l.rhythms.map((x) => x.hits)), [
+    [[0, 8], [4, 12], [0, 4, 8, 12]],
+    [[0, 6, 8], [0, 6, 12]],
+    [[0, 3, 6, 10, 11], [7, 14, 15]],
+  ]);
+  assert.equal(r.countWords([0, 6]).join(','), '1,,and,,2,,and,,3,,and,,4,,and,');
+  assert.equal(r.countWords([3]).slice(0, 4).join(' '), '1 e and a');
+  let s = r.freshTap();
+  s = r.afterRound(r.afterRound(s, true), true);
+  assert.ok(r.boxesHidden(s));
+  assert.equal(r.boxesHidden(r.afterRound(s, false)), false);
+  s = r.afterRound(s, true);
+  assert.deepEqual(s, { level: 1, open: 1, streak: 0 });
+  assert.deepEqual(r.afterRound(s, false), s);
+  assert.equal(r.chooseLevel(s, 2), s); // not open yet
+  assert.equal(r.chooseLevel(s, 0).open, 1);
+});
+
+test('tap it back: added later, so it never re-locks styles or pulls anyone back', () => {
+  const before = Object.fromEntries(SECTIONS[0].ids.filter((id) => id !== 'tap-it-back').map((id) => [id, 'done']));
+  assert.equal(lockReason('shoegaze', before), null);
+  assert.equal(firstUnfinished(before).id, 'build-a-beat');
+  const midway = { ...before };
+  delete midway.bittersweet;
+  delete midway.melody;
+  assert.equal(firstUnfinished(midway).id, 'tap-it-back');
+});
+
+// A tap-it-back panel with a hand-driven clock, a sound engine that only takes
+// notes, and just enough of a page to read back and press.
+async function tapPanel(t, { delay = 0, picker = true, started = true } = {}) {
+  const { createTapback } = await import('../web/tapback.js');
+  const r = await import('../web/rhythm.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const element = (tag) => ({
+    tag, children: [], textContent: '', className: '',
+    append(...kids) { this.children.push(...kids); },
+    replaceChildren(...kids) { this.children = kids; },
+    setAttribute() {},
+    blur() {},
+  });
+  globalThis.document = { createElement: element };
+  t.after(() => delete globalThis.document);
+
+  const sounds = [];
+  const ctx = {
+    currentTime: 0,
+    createGain: () => ({ connect() {}, disconnect() { this.off = true; } }),
+  };
+  const engine = {
+    ctx: started ? ctx : null,
+    drumBus: {},
+    drum: (kind, time, accent, out) => sounds.push({ kind, time, out }),
+  };
+  const p = { ctx, sounds, quiet: false, delay, state: r.freshTap(), finished: [] };
+  const box = element('div');
+  p.tapback = createTapback(box, {
+    engine: () => engine,
+    level: () => ({ index: p.state.level, hidden: r.boxesHidden(p.state), open: p.state.open }),
+    pickLevel: picker ? (i) => { p.state = r.chooseLevel(p.state, i); } : null,
+    delay: () => p.delay,
+    saveDelay: (s) => { p.delay = s; },
+    quiet: (on) => { p.quiet = on; },
+    finished: (clean, level) => {
+      p.finished.push({ clean, level });
+      p.state = r.afterRound(p.state, clean);
+    },
+  });
+
+  const all = (node = box) => [node, ...node.children.flatMap((c) => all(c))];
+  p.buttons = () => all().filter((n) => n.tag === 'button');
+  p.labels = () => p.buttons().map((b) => b.textContent);
+  p.press = (label) => {
+    const b = p.buttons().find((x) => x.textContent === label);
+    assert.ok(b && !b.disabled, `no button "${label}" in ${p.labels()}`);
+    b.onclick();
+  };
+  p.text = () => all().map((n) => n.textContent).join('|');
+  p.cells = () => all().filter((n) => n.className.startsWith('tap-cell'));
+  p.until = (time) => {
+    while (ctx.currentTime < time - 1e-9) {
+      ctx.currentTime += 0.01;
+      t.mock.timers.tick(10);
+    }
+  };
+  // Starts a round, taps these sixteenth steps (late by `late` seconds), and
+  // waits for the result. Times follow the round: the learner's bar starts 12.15 s in.
+  p.round = (button, steps, late = 0) => {
+    const from = ctx.currentTime;
+    p.press(button);
+    for (const step of steps) {
+      p.until(from + 12.15 + step * 0.1875 + late);
+      assert.ok(p.tapback.tap());
+    }
+    p.until(from + 15.6);
+  };
+  p.tapback.render();
+  return p;
+}
+
+test('tap it back panel: a round plays twice, listens, then marks each tap', async (t) => {
+  const p = await tapPanel(t);
+  p.press('▶ Play the rhythm');
+  assert.ok(p.quiet);
+  assert.equal(p.sounds.filter((s) => s.kind === 'kick').length, 4); // two hits, twice
+  assert.equal(p.tapback.tap(), false); // while listening, a key is not a tap
+  p.until(11);
+  assert.ok(p.tapback.tap()); // during the count-in: sounds, doesn't count
+  p.until(12.15);
+  p.tapback.tap();
+  p.until(13.65);
+  p.tapback.tap();
+  p.until(15.6);
+  assert.deepEqual(p.finished, [{ clean: true, level: 0 }]);
+  assert.match(p.text(), /2 of 2 on time\./);
+  assert.ok(!p.quiet);
+  assert.ok(p.labels().includes('Again') && p.labels().includes('Next rhythm'));
+  assert.equal(p.tapback.tap(), false);
+});
+
+test('tap it back panel: an extra tap in a hit box stays visible', async (t) => {
+  const p = await tapPanel(t);
+  p.round('▶ Play the rhythm', [0, 0.2, 8]);
+  assert.match(p.text(), /2 of 2 on time, 1 extra\./);
+  assert.match(p.cells()[0].children[2].textContent, /on time, extra/);
+});
+
+test('tap it back panel: Stop silences queued sounds and ends the round', async (t) => {
+  const p = await tapPanel(t);
+  p.press('▶ Play the rhythm');
+  const first = p.sounds[0].out;
+  assert.ok(p.sounds.every((s) => s.out === first));
+  p.press('Stop');
+  assert.ok(first.off);
+  assert.ok(!p.quiet);
+  const queued = p.sounds.length;
+  p.until(20);
+  assert.equal(p.sounds.length, queued);
+  assert.deepEqual(p.finished, []);
+  p.press('▶ Play the rhythm');
+  const next = p.sounds.at(-1).out;
+  assert.notEqual(next, first);
+  assert.ok(!next.off);
+});
+
+test('tap it back panel: clean rounds hide the boxes, then open the next level', async (t) => {
+  const p = await tapPanel(t);
+  p.round('▶ Play the rhythm', [0, 8]); // simple kick
+  p.round('Next rhythm', [4, 12]); // simple snare
+  p.press('Next rhythm');
+  assert.match(p.text(), /The boxes are hidden/);
+  assert.ok(p.cells().every((c) => !c.className.includes('hit')));
+  p.press('Stop');
+  p.round('▶ Play the rhythm', [0, 8]); // the list has come round to simple kick
+  assert.equal(p.state.level, 1);
+  assert.ok(p.labels().includes('▶ Play level 2'));
+  assert.ok(!p.labels().includes('Again'));
+  p.press('▶ Play level 2');
+  assert.match(p.text(), /from the new wave beat/);
+  assert.doesNotMatch(p.text(), /hidden/);
+});
+
+test('tap it back panel: in a lesson, a result stays under the level it was played at', async (t) => {
+  const p = await tapPanel(t, { picker: false });
+  p.round('▶ Play the rhythm', [0, 8]);
+  p.state = { level: 1, open: 1, streak: 0 }; // the lesson moves on
+  p.tapback.render();
+  assert.match(p.text(), /Level 1: On the beat/);
+  assert.ok(p.labels().includes('▶ Play level 2'));
+});
+
+test('tap it back panel: level buttons, and a miss shows no on-time result', async (t) => {
+  const p = await tapPanel(t);
+  assert.ok(p.buttons().find((b) => b.textContent.startsWith('Level 2')).disabled);
+  p.round('▶ Play the rhythm', []);
+  assert.match(p.text(), /0 of 2 on time\./);
+  p.press('Level 1: On the beat');
+  assert.doesNotMatch(p.text(), /on time\./);
+});
+
+test('tap it back panel: first play sets the delay, and it is taken off later taps', async (t) => {
+  const p = await tapPanel(t, { delay: null });
+  p.press('▶ Play the rhythm');
+  assert.match(p.text(), /set your delay/);
+  for (let i = 0; i < 8; i++) {
+    p.until(3.15 + i * 0.75 + 0.15);
+    p.tapback.tap();
+  }
+  p.until(10);
+  assert.ok(Math.abs(p.delay - 0.15) < 0.02, `delay ${p.delay}`);
+  assert.match(p.text(), /Delay saved/);
+  p.round('▶ Play the rhythm', [0, 8], 0.15);
+  assert.deepEqual(p.finished, [{ clean: true, level: 0 }]);
+});
+
+test('tap it back panel: no taps in delay setup saves nothing', async (t) => {
+  const p = await tapPanel(t, { delay: null });
+  p.press('▶ Play the rhythm');
+  p.until(10);
+  assert.equal(p.delay, null);
+  assert.match(p.text(), /too few or too uneven/);
+  assert.ok(!p.quiet);
+});
+
+test('tap it back panel: before Start it says so and plays nothing', async (t) => {
+  const p = await tapPanel(t, { started: false });
+  p.press('▶ Play the rhythm');
+  assert.match(p.text(), /Press Start/);
+  assert.equal(p.sounds.length, 0);
+});
