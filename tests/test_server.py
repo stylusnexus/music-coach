@@ -1,4 +1,5 @@
 import base64
+import contextlib
 import json
 import os
 import plistlib
@@ -11,7 +12,7 @@ import unittest
 import urllib.error
 import urllib.request
 import wave
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -389,6 +390,40 @@ class GearPrefsTest(unittest.TestCase):
         self.assertIsNone(server.rule_tag("Hypnus"))
 
 
+@contextlib.contextmanager
+def fake_ai(models, redirect=None, error=None):
+    """A stand-in AI server on a free port; gives its address ending /v1."""
+
+    class Fake(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if error:
+                self.send_response(error)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if redirect:
+                self.send_response(302)
+                self.send_header("Location", redirect)
+                self.end_headers()
+                return
+            data = json.dumps({"data": models}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{httpd.server_address[1]}/v1"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
 class CoachSettingsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -399,8 +434,37 @@ class CoachSettingsTest(unittest.TestCase):
         server.DATA = self.saved
         self.tmp.cleanup()
 
-    def test_local_model_is_the_default(self):
-        self.assertEqual(server.coach_settings()["provider"], "local")
+    def test_nothing_saved_or_the_old_local_choice_means_lm_studio(self):
+        want = {"provider": "other", "model": "", "baseUrl": server.lmstudio_address(), "apiKey": ""}
+        self.assertEqual(server.coach_settings(), want)
+        server.write_json(server.DATA / "coach.json", {"provider": "local", "model": "gpt-x", "baseUrl": "", "apiKey": "sk-old"})
+        self.assertEqual(server.coach_settings(), want)
+
+    def test_old_local_choice_picks_a_loaded_model_and_keeps_structured_replies(self):
+        server.write_json(server.DATA / "coach.json", {"provider": "local"})
+        sent = {}
+
+        def fake_post(url, payload, headers, label, timeout):
+            sent.update(url=url, payload=payload, headers=headers)
+            return {"choices": [{"message": {"content": "{}"}}]}
+
+        saved = server.post_json, server.LMSTUDIO_URL, server.LMSTUDIO_MODEL
+        with fake_ai([{"id": "phonon-40m"}, {"id": "text-embedding-x"}, {"id": "qwen3"}]) as base:
+            server.post_json, server.LMSTUDIO_URL, server.LMSTUDIO_MODEL = fake_post, base[: -len("/v1")], ""
+            try:
+                self.assertTrue(server.coach_ready(server.coach_settings()))
+                _, model = server.complete("s", "u", 10, 0, schema={"type": "object"})
+            finally:
+                server.post_json, server.LMSTUDIO_URL, server.LMSTUDIO_MODEL = saved
+        self.assertEqual(model, "qwen3")
+        self.assertEqual(sent["url"], base + "/chat/completions")
+        self.assertEqual(sent["payload"]["response_format"]["type"], "json_schema")
+        self.assertEqual(sent["headers"], {})
+
+    def test_an_address_on_this_mac_is_ready_only_while_it_answers(self):
+        settings = {"provider": "other", "model": "m", "baseUrl": "http://127.0.0.1:9/v1", "apiKey": ""}
+        self.assertFalse(server.coach_ready(settings))
+        self.assertTrue(server.coach_ready({**settings, "baseUrl": "https://example.com/v1"}))
 
     def test_key_is_private_and_never_follows_a_new_address(self):
         server.save_coach({"provider": "openai", "apiKey": "sk-test"})
@@ -420,6 +484,66 @@ class CoachSettingsTest(unittest.TestCase):
         with self.assertRaises(server.CoachOff) as caught:
             server.complete("s", "u", 10, 0)
         self.assertIn("Anthropic API key", str(caught.exception))
+
+
+class LocalAddressTest(unittest.TestCase):
+    def test_an_error_answer_is_not_ready(self):
+        for code in (401, 404):
+            with fake_ai([], error=code) as base:
+                for model in ("", "m"):
+                    settings = {"provider": "other", "model": model, "baseUrl": base, "apiKey": ""}
+                    self.assertFalse(server.coach_ready(settings))
+
+    def test_lm_studio_on_another_machine_still_has_its_model_picked(self):
+        remote = "http://studio.example:1234"
+        asked, sent = [], {}
+        saved = server.local_models, server.post_json, server.LMSTUDIO_URL, server.LMSTUDIO_MODEL, server.DATA
+        server.local_models = lambda base, key="", timeout=3: asked.append(base) or [{"id": "qwen3"}]
+        server.post_json = lambda url, payload, *a: sent.update(payload) or {"choices": [{"message": {}}]}
+        server.LMSTUDIO_URL, server.LMSTUDIO_MODEL = remote, ""
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                server.DATA = Path(tmp)
+                self.assertTrue(server.coach_ready(server.coach_settings()))
+                server.complete("s", "u", 10, 0)
+                server.local_models = lambda *a, **k: None
+                self.assertFalse(server.coach_ready(server.coach_settings()))
+        finally:
+            server.local_models, server.post_json, server.LMSTUDIO_URL, server.LMSTUDIO_MODEL, server.DATA = saved
+        self.assertEqual(asked, [remote + "/v1"] * 2)
+        self.assertEqual(sent["model"], "qwen3")
+
+
+class FindLocalAiTest(unittest.TestCase):
+    def test_lists_chat_models_and_names_ollama_only_when_it_is(self):
+        models = [{"id": "phonon-40m"}, {"id": "whisper-1"}, {"id": "tts-1"}, {"id": "nomic-embed"}]
+        with fake_ai(models + [{"id": "llama3", "owned_by": "library"}]) as ollama, \
+                fake_ai(models + [{"id": "qwen3"}]) as other, fake_ai(models) as speech_only:
+            got = server.find_local_ai(
+                [(None, ollama), (None, other), ("oMLX", speech_only), ("Bionic", "http://127.0.0.1:9/v1")]
+            )
+        self.assertEqual(got, [
+            {"name": "Ollama", "baseUrl": ollama, "models": ["llama3"]},
+            {"name": "Local model server", "baseUrl": other, "models": ["qwen3"]},
+        ])
+
+    def test_does_not_follow_a_redirect(self):
+        with fake_ai([{"id": "qwen3"}]) as target, fake_ai([], redirect=target + "/models") as base:
+            self.assertEqual(server.find_local_ai([("Bionic", base)]), [])
+
+    def test_looks_only_at_this_mac_and_reads_bionics_port(self):
+        saved = server.BIONIC_CONFIG, server.LMSTUDIO_URL
+        with tempfile.TemporaryDirectory() as tmp:
+            server.BIONIC_CONFIG = Path(tmp, "config.json")
+            server.LMSTUDIO_URL = "http://elsewhere.example:1234"
+            try:
+                self.assertEqual(server.local_candidates()[0], ("Bionic", "http://localhost:1235/v1"))
+                server.BIONIC_CONFIG.write_text('{"port": 4321}')
+                got = server.local_candidates()
+            finally:
+                server.BIONIC_CONFIG, server.LMSTUDIO_URL = saved
+        self.assertEqual(got[0], ("Bionic", "http://localhost:4321/v1"))
+        self.assertTrue(all(server.is_loopback(base) for _, base in got))
 
 
 class CoachGoalTest(unittest.TestCase):
@@ -690,7 +814,19 @@ class ServerTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(req, timeout=5)
         self.assertEqual(caught.exception.code, 403)
-        self.assertEqual(self.call("/api/coach")[1]["provider"], "local")
+        self.assertEqual(self.call("/api/coach")[1]["baseUrl"], server.lmstudio_address())
+
+    def test_find_local_ai_route_is_guarded_like_the_others(self):
+        saved = server.find_local_ai
+        server.find_local_ai = lambda: [{"name": "Bionic", "baseUrl": "http://localhost:1235/v1", "models": ["m"]}]
+        try:
+            self.assertEqual(self.call("/api/coach/local")[1][0]["name"], "Bionic")
+            for headers in ({"Origin": "https://evil.example"}, {"Host": "evil.example"}):
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    urllib.request.urlopen(urllib.request.Request(self.base + "/api/coach/local", headers=headers), timeout=5)
+                self.assertEqual(caught.exception.code, 403)
+        finally:
+            server.find_local_ai = saved
 
     def test_gear_changes_one_at_a_time(self):
         self.assertEqual(self.call("/api/gear/change", {"op": "add", "name": "Akai MPK Mini", "tag": "keyboard"})[0], 200)

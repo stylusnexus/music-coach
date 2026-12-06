@@ -333,6 +333,8 @@ input[type=range] { accent-color: var(--accent); padding: 0; width: 160px; }
 .ask textarea { width: 100%; resize: vertical; }
 .answer { white-space: pre-wrap; background: var(--panel-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
 .answer.error { color: #f0a39c; }
+.answer-copy { display: block; margin: 4px 0 4px auto; padding: 3px 6px; line-height: 1; }
+.answer-copy[hidden] { display: none; }
 .info-btn { border: none; background: transparent; color: var(--muted); padding: 0 4px; font-size: 15px; vertical-align: middle; }
 .info-btn:hover { color: var(--text); }
 .info-text { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
@@ -431,6 +433,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .coach-row label { width: 70px; }
 .coach-row input { flex: 1 1 240px; }
 #coach-status { margin-left: 8px; }
+#coach-found { margin-top: 6px; }
+#coach-found select { max-width: 100%; }
 .info-text p { margin: 0 0 6px; }
 .info-text ol, .info-text ul { margin: 0 0 6px; padding-left: 18px; }
 #sound-help { max-width: 520px; }
