@@ -203,6 +203,7 @@ export function createTapback(box, host) {
           note = '';
           render();
         }, `toggle${i === set.index ? ' on' : ''}`);
+        b.setAttribute('aria-pressed', String(i === set.index));
         b.disabled = i > set.open;
         row.append(b);
       });

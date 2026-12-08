@@ -109,7 +109,7 @@ test('on a bare Mac, lessons claim no sound, folder or plugin it lacks', () => {
   for (const claim of ['Durutti', 'Vini Reilly', 'real Minimoog', 'VP-330', 'CR-78', 'Farfisa organ,', 'Minipops', 'IK Multimedia', '~/Music/Samples', 'VG-SPARKLE2', '{']) {
     assert.ok(!text.includes(claim), claim);
   }
-  assert.ok(text.includes('Press ● Record a sound'), 'no loops: sampling opens by recording');
+  assert.ok(text.includes('Press ◉ Record mic sample'), 'no loops: sampling opens by recording');
 });
 
 test('gear added by hand names the job, and a missing kit is not required', () => {
@@ -338,7 +338,7 @@ test('on a bare Mac, sampler lessons open by recording a sound', () => {
   const loops = { installed: [], loopGroups: ['My loops'], tags: {} };
   const sampling = LESSONS.find((l) => l.id === 'sampling');
   const first = resolveGear(sampling.steps[0], bare);
-  assert.match(first, /Record a sound/);
+  assert.match(first, /Record mic sample/);
   assert.doesNotMatch(first, /Pick a loop/);
   assert.equal(resolveGear('{loopCheck}', bare), 'Record a sound');
   assert.equal(resolveGear('{micStep}', bare), ''); // not said twice
@@ -350,7 +350,7 @@ test('on a bare Mac, sampler lessons open by recording a sound', () => {
   assert.match(mic, /with your Shure SM58/);
   const dark = LESSONS.find((l) => l.id === 'dark-ambient');
   const tape = dark.steps.map((st) => resolveGear(st, bare)).find((t) => /Half speed/.test(t));
-  assert.match(tape, /press ● Record a sound/);
+  assert.match(tape, /press ◉ Record mic sample/);
   assert.doesNotMatch(tape, /Pick a loop/);
 });
 

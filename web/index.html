@@ -36,7 +36,7 @@
     </nav>
 
     <main>
-      <section class="lesson" aria-live="polite">
+      <section class="lesson">
         <div class="lesson-head">
           <h2 id="lesson-title"></h2>
           <span id="lesson-minutes" class="muted"></span>
@@ -46,7 +46,7 @@
         <div id="lesson-diff" class="diff" hidden><h3>What's different from the Mac</h3><ul></ul></div>
         <div id="lesson-listen" class="listen" hidden></div>
         <p id="lesson-better" class="better" hidden><span></span> <button id="better-gear" class="link" type="button">Open Your gear</button></p>
-        <ol id="lesson-steps" class="steps"></ol>
+        <ol id="lesson-steps" class="steps" aria-live="polite"></ol>
         <div id="lesson-ear" class="lesson-ear" hidden></div>
         <div id="lesson-tap" class="tap-panel" hidden></div>
         <p id="lesson-further" class="further" hidden></p>
@@ -188,7 +188,7 @@
         <div class="group">
           <label>Record <span id="bar" class="muted"></span></label>
           <div class="toggles">
-            <button id="record" class="rec">● Record</button>
+            <button id="record" class="rec">● Record sketch</button>
           </div>
         </div>
       </section>
@@ -230,7 +230,7 @@
           <input id="loop-search" type="search" placeholder="Search loops and packs…" aria-label="Search loops and packs" autocomplete="off">
           <button class="toggle" id="reverse">Reverse</button>
           <button class="toggle" id="half-speed" title="Slower and an octave lower">Half speed</button>
-          <button id="mic-rec" class="rec" title="Record up to 8 seconds from your microphone and cut it up">● Record a sound</button>
+          <button id="mic-rec" class="rec mic-rec" title="Record up to 8 seconds from your microphone and cut it up">◉ Record mic sample</button>
         </div>
         <div id="loop-list" class="loop-list" role="region" aria-label="Loops to cut up" aria-live="polite"></div>
         <canvas id="wave" class="wave" width="1200" height="140" aria-label="The loop, cut into 8 slices"></canvas>
@@ -238,12 +238,13 @@
         <p id="loop-info" class="muted"></p>
       </section>
 
-      <section id="take" class="take" hidden aria-live="polite">
+      <section id="take" class="take" hidden>
         <div class="beat-head">
           <h2>Take coach</h2>
           <span id="take-info" class="muted"></span>
           <button id="score" class="primary">Score this take</button>
         </div>
+        <p id="score-status" class="visually-hidden" role="status"></p>
         <div id="report" class="report"></div>
       </section>
 
@@ -264,7 +265,7 @@
           <button id="next-step">What should I do next?</button>
         </div>
         <button type="button" class="answer-copy ghost" title="Copy answer" aria-label="Copy answer" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h1.5"/></svg></button>
-        <div id="answer" class="answer" hidden></div>
+        <div aria-live="polite" aria-atomic="true"><div id="answer" class="answer" hidden></div></div>
         <button type="button" class="answer-copy ghost" title="Copy answer" aria-label="Copy answer" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h1.5"/></svg></button>
       </section>
       <section class="scores">
@@ -273,7 +274,7 @@
       </section>
       <section class="sketches">
         <h2>Sketches <button id="sketches-info" class="info-btn" aria-expanded="false" aria-controls="sketches-help" title="What are sketches?">ⓘ</button></h2>
-        <p id="sketches-help" class="info-text" hidden>A sketch is a short recording of what you played, saved as a MIDI file: the notes, not the sound. Make one with ● Record (or Save as a sketch in Build a progression). Press Show in Finder, then drag the file into GarageBand: it becomes tracks you can give any sound, fix in the Piano Roll, and build into a song. Show in Finder also shows you the folder where sketches are kept.</p>
+        <p id="sketches-help" class="info-text" hidden>A sketch is a short recording of what you played, saved as a MIDI file: the notes, not the sound. Make one with ● Record sketch (or Save as a sketch in Build a progression). Press Show in Finder, then drag the file into GarageBand: it becomes tracks you can give any sound, fix in the Piano Roll, and build into a song. Show in Finder also shows you the folder where sketches are kept.</p>
         <ul id="sketch-list"><li class="muted">None yet. The recording lesson makes your first.</li></ul>
         <p id="sketch-folder" class="sketch-folder muted small"></p>
         <p id="sketch-move" class="sketch-folder small" hidden></p>

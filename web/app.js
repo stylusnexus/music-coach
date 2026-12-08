@@ -743,7 +743,7 @@ function renderEarPanel() {
   if (earPanel.revealed !== null && revealed !== earPanel.revealed) renderKeyboard();
   earPanel.revealed = revealed;
   const echoLesson = lesson.checks.some((c) => c.type === 'echo');
-  box.innerHTML = `<button type="button" class="toggle${state.drone ? ' on' : ''}" id="home-note-btn">Home note: ${state.drone ? 'on' : 'off'}</button>`
+  box.innerHTML = `<button type="button" class="toggle${state.drone ? ' on' : ''}" id="home-note-btn" aria-label="Home note" aria-pressed="${state.drone}">Home note: ${state.drone ? 'on' : 'off'}</button>`
     + (echoLesson ? `<button type="button" id="echo-play-btn">▶ ${earPanel.phrase ? 'Hear them again' : 'Play 3 notes'}</button>` : '')
     + (earPanel.note ? `<p class="ear-note">${esc(earPanel.note)}</p>` : '');
   $('home-note-btn').onclick = () => {
@@ -960,8 +960,9 @@ function renderKeyPicker() {
     chords.innerHTML = '<span class="muted">Chords in this key:</span>';
     const lock = document.createElement('button');
     lock.id = 'scale-lock';
-    lock.className = state.scaleLock ? 'on' : '';
+    setPressed(lock, state.scaleLock);
     lock.textContent = state.scaleLock ? 'Scale lock: on' : 'Scale lock: off';
+    lock.setAttribute('aria-label', 'Scale lock');
     lock.title = 'On: every key you press snaps to the nearest note in this key, so nothing clashes. Turn it off for lessons that clash on purpose.';
     lock.onclick = () => {
       state.scaleLock = !state.scaleLock;
@@ -1036,9 +1037,9 @@ function renderFinder() {
       row.append(b);
     }
   }
-  for (const b of row.children) b.classList.toggle('on', Number(b.dataset.pc) === finder.pc);
-  $('finder-major').classList.toggle('on', finder.mode === 'major');
-  $('finder-minor').classList.toggle('on', finder.mode === 'minor');
+  for (const b of row.children) setPressed(b, Number(b.dataset.pc) === finder.pc);
+  setPressed($('finder-major'), finder.mode === 'major');
+  setPressed($('finder-minor'), finder.mode === 'minor');
   $('finder-use').disabled = finder.pc === null || !finder.mode;
 }
 
@@ -1220,7 +1221,7 @@ function renderEar() {
   DRILLS.forEach((d, i) => {
     const b = document.createElement('button');
     b.textContent = `${i + 1}. ${d.title}`;
-    b.classList.toggle('on', d.id === ear.drill);
+    setPressed(b, d.id === ear.drill);
     b.onclick = () => {
       ear.drill = d.id;
       newQuestion();
@@ -1541,7 +1542,7 @@ function renderRecordButton() {
   const b = $('record');
   b.classList.toggle('armed', state.rec === 'armed');
   b.classList.toggle('on', state.rec === 'recording');
-  b.textContent = { idle: '● Record', stopped: '● Record', armed: 'Starts on next bar…', recording: '■ Stop' }[state.rec];
+  b.textContent = { idle: '● Record sketch', stopped: '● Record sketch', armed: 'Starts on next bar…', recording: '■ Stop' }[state.rec];
   lockTempo();
 }
 
@@ -1851,29 +1852,34 @@ function wireAbout() {
 
 // ---------- studio controls ----------
 
+function setPressed(button, pressed) {
+  button.classList.toggle('on', pressed);
+  button.setAttribute('aria-pressed', String(pressed));
+}
+
 function setSeg(id, value) {
-  for (const b of $(id).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === value);
+  for (const b of $(id).querySelectorAll('button')) setPressed(b, b.dataset.v === value);
 }
 
 function renderStudio() {
   setSeg('sound', engine.sound);
   $('bpm').value = engine.bpm;
   $('bpm-val').textContent = `${engine.bpm} BPM`;
-  for (const b of document.querySelectorAll('[data-fx]')) b.classList.toggle('on', engine.fx[b.dataset.fx]);
-  $('arp').classList.toggle('on', state.arp);
-  $('latch').classList.toggle('on', state.latch);
-  $('drums').classList.toggle('on', state.drums);
-  $('drum-fuzz').classList.toggle('on', engine.drumFuzz);
-  $('free-time').classList.toggle('on', state.freeTime);
-  $('click').classList.toggle('on', state.click);
-  $('drone').classList.toggle('on', state.drone);
-  $('bass').classList.toggle('on', state.bass);
+  for (const b of document.querySelectorAll('[data-fx]')) setPressed(b, engine.fx[b.dataset.fx]);
+  setPressed($('arp'), state.arp);
+  setPressed($('latch'), state.latch);
+  setPressed($('drums'), state.drums);
+  setPressed($('drum-fuzz'), engine.drumFuzz);
+  setPressed($('free-time'), state.freeTime);
+  setPressed($('click'), state.click);
+  setPressed($('drone'), state.drone);
+  setPressed($('bass'), state.bass);
   $('bass-style').value = state.bassStyle;
   $('swing').value = Math.round(state.swing * 100);
   $('meter').value = state.meter;
-  $('half-speed').classList.toggle('on', state.halfSpeed);
+  setPressed($('half-speed'), state.halfSpeed);
   $('drum-kit').value = state.kit;
-  $('reverse').classList.toggle('on', state.reverse);
+  setPressed($('reverse'), state.reverse);
   $('beat').hidden = state.drumPattern !== 'my beat';
   $('sampler').hidden = engine.sound !== 'chop';
   $('filter').value = Math.round(engine.brightness * 100);
@@ -2311,7 +2317,7 @@ function buildWheel(container) {
   for (const m of ['major', 'minor']) {
     const b = document.createElement('button');
     b.textContent = m === 'major' ? 'Major keys' : 'Minor keys';
-    b.classList.toggle('on', m === mode);
+    setPressed(b, m === mode);
     b.onclick = () => {
       wheel.mode = m;
       buildWheel(container);
@@ -2563,11 +2569,12 @@ function renderGrid() {
       b.dataset.step = i;
       b.setAttribute('aria-label', `${label}, box ${i + 1}`);
       if (i % 4 === 0) b.classList.add('beat-start');
-      b.classList.toggle('on', state.grid[row].includes(i));
+      setPressed(b, state.grid[row].includes(i));
       b.onclick = () => {
         const steps = state.grid[row];
         state.grid[row] = steps.includes(i) ? steps.filter((x) => x !== i) : [...steps, i].sort((a, c) => a - c);
         gridChanged();
+        grid.querySelector(`[data-row="${row}"][data-step="${i}"]`).focus({ preventScroll: true });
       };
       r.append(b);
     }
@@ -2617,10 +2624,10 @@ function packBody(g) {
 }
 
 function loopsEmpty() {
-  if (!gear.folders.length) return 'No sample folders yet. <button type="button" class="link" data-open-gear>Add one in Your gear</button>, or press ● Record a sound.';
+  if (!gear.folders.length) return 'No sample folders yet. <button type="button" class="link" data-open-gear>Add one in Your gear</button>, or press ◉ Record mic sample.';
   if (!gear.folders.some((f) => f.found)) return 'None of your sample folders are connected right now. <button type="button" class="link" data-open-gear>Check Your gear</button>.';
   if (packScan.scanning) return 'Looking through your sample folders for packs… A big drive can take a minute.';
-  return 'No loops in your sample folders yet. Press ● Record a sound to sample your own.';
+  return 'No loops in your sample folders yet. Press ◉ Record mic sample to sample your own.';
 }
 
 function renderLoops() {
@@ -2757,7 +2764,7 @@ async function toggleMicRecording() {
     clearTimeout(limit);
     stream.getTracks().forEach((t) => t.stop());
     micRecorder = null;
-    $('mic-rec').textContent = '● Record a sound';
+    $('mic-rec').textContent = '◉ Record mic sample';
     $('mic-rec').classList.remove('on');
     try {
       const data = await new Blob(chunks, { type: rec.mimeType }).arrayBuffer();
@@ -2860,6 +2867,7 @@ function showTakePanel() {
   $('take').hidden = false;
   $('score').disabled = false;
   $('report').innerHTML = '';
+  $('score-status').textContent = '';
   $('take-info').textContent = `${t.ending.bars} bars at ${t.bpm} BPM, ${t.presses} key presses.`;
 }
 
@@ -2867,6 +2875,7 @@ async function scoreTake() {
   const t = state.lastTake;
   if (!t) return;
   $('score').disabled = true;
+  $('score-status').textContent = 'Scoring this take.';
   $('report').innerHTML = '<p class="muted">Scoring… the coach model reads the measurements (about 20–60 seconds).</p>';
   try {
     const res = await fetch('/api/takes/score', {
@@ -2883,6 +2892,7 @@ async function scoreTake() {
       return;
     }
     if (!res.ok) {
+      $('score-status').textContent = body.error;
       $('report').innerHTML = `<p class="answer error">${esc(body.error)}</p>`;
       $('score').disabled = false;
       return;
@@ -2891,6 +2901,7 @@ async function scoreTake() {
     renderReport(body.report, t, body.previous);
     loadScores();
   } catch {
+    $('score-status').textContent = 'Scoring failed. The Music Coach server is not running.';
     $('report').innerHTML = '<p class="answer error">The Music Coach server is not running. Start it with ./music-coach</p>';
     $('score').disabled = false;
   }
@@ -2916,6 +2927,7 @@ function renderReport(r, t, previous, noModel) {
   const head = t.takeNumber ? `<p class="take-no">Take ${t.takeNumber} of ${esc(t.lesson)}</p>` : '';
   const compare = t.takeNumber > 1 ? '<p><button type="button" class="link" id="compare-open">Compare with an earlier take</button></p><div id="compare" class="compare"></div>' : '';
   if (noModel) {
+    $('score-status').textContent = 'Scorecard ready. Set up a coach model for a written summary.';
     $('report').innerHTML = head + `
       <h3>Scorecard</h3><table><tr><th>Area</th><th>Score</th><th>Evidence</th></tr>${rows}</table>
       <p class="facts">Measured: ${facts.map(esc).join('; ')}.</p>
@@ -2923,6 +2935,7 @@ function renderReport(r, t, previous, noModel) {
     wireCompare(t);
     return;
   }
+  $('score-status').textContent = `Practice score: ${r.overall} out of 10.`;
   $('report').innerHTML = head + `
     <div class="overall">${r.overall}/10 <small>practice score${previous ? `, last take ${previous}/10` : ''}</small></div>
     <p>${esc(r.overall_why)}</p>
@@ -2943,12 +2956,15 @@ function wireCompare(t) {
 
 async function openCompare(t) {
   const box = $('compare');
+  $('score-status').textContent = 'Loading your takes.';
   box.innerHTML = '<p class="muted">Loading your takes…</p>';
   const takes = await loadJson(`/api/takes?lesson=${encodeURIComponent(t.lesson)}`, []);
+  if ($('compare') !== box) return;
   // The take's own lesson, not whichever lesson is open now.
   const own = LESSONS.find((l) => l.title === t.lesson);
   const pairs = comparePairs(takes, own && progress.completed[own.id]);
   if (!pairs) {
+    $('score-status').textContent = 'Record another take of this lesson to compare.';
     box.innerHTML = '<p class="muted">Record another take of this lesson to compare.</p>';
     return;
   }
@@ -2965,6 +2981,7 @@ async function openCompare(t) {
 let compareSeq = 0;
 async function renderComparison(lessonTitle, takes, older, latest) {
   const seq = ++compareSeq; // a slow answer for an earlier pair must not land under a newer one
+  $('score-status').textContent = `Comparing take ${older} with take ${latest}.`;
   const a = takes.find((x) => x.take === older);
   const b = takes.find((x) => x.take === latest);
   const rows = compareCards(a.report.scorecard, b.report.scorecard)
@@ -2984,12 +3001,18 @@ async function renderComparison(lessonTitle, takes, older, latest) {
       $('compare-words').textContent = body.noModel
         ? "These scores come from the app's own rules. For a written comparison, set up a coach model: press Coach model at the top."
         : body.error;
+      $('score-status').textContent = body.noModel
+        ? 'Score comparison ready. Set up a coach model for a written comparison.'
+        : body.error;
       return;
     }
     const c = body.comparison;
+    $('score-status').textContent = 'Take comparison ready.';
     $('compare-words').classList.remove('muted');
     $('compare-words').innerHTML = `<h3>What got better</h3><p>${esc(c.improved)}</p>${c.slipped ? `<h3>What slipped</h3><p>${esc(c.slipped)}</p>` : ''}<h3>Next take</h3><p>${esc(c.next_step)}</p>`;
   } catch {
+    if (seq !== compareSeq || !$('compare-words')) return;
+    $('score-status').textContent = 'Comparison failed. The Music Coach server is not running.';
     $('compare-words').textContent = 'The Music Coach server is not running.';
   }
 }
