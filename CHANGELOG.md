@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/stylusnexus/music-coach/compare/v0.9.0...v0.10.0) (2026-12-08)
+
+
+### Added
+
+* **icon:** add the music coach app icon ([#122](https://github.com/stylusnexus/music-coach/issues/122)) ([01481cf](https://github.com/stylusnexus/music-coach/commit/01481cf12f417d3da85dab0386d6c3597cf37af3))
+
+
+### Fixed
+
+* **studio:** clarify controls and feedback ([#123](https://github.com/stylusnexus/music-coach/issues/123)) ([a4c5be9](https://github.com/stylusnexus/music-coach/commit/a4c5be99ccd3626293d4c1f4ff31a2f03bb439b6))
+
 ## [0.9.0](https://github.com/stylusnexus/music-coach/compare/v0.8.2...v0.9.0) (2026-12-08)
 
 
