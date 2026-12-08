@@ -933,7 +933,7 @@ def find_local_ai(candidates=None, timeout=1.5):
 
 
 PROVIDERS = {
-    "openai": {"label": "OpenAI", "url": "https://api.openai.com/v1", "model": "gpt-5-nano"},
+    "openai": {"label": "OpenAI", "url": "https://api.openai.com/v1", "model": "gpt-6-luna"},
     "anthropic": {"label": "Anthropic", "url": "https://api.anthropic.com/v1", "model": "claude-haiku-4-5-20251001"},
     "other": {"label": "Your model service"},
 }
@@ -958,6 +958,12 @@ def saved_coach():
     return raw if isinstance(raw, dict) else {}
 
 
+def coach_model(provider, model):
+    if provider == "openai" and model in {"gpt-5-nano", "gpt-5-nano-2025-08-07"}:
+        return PROVIDERS["openai"]["model"]
+    return model
+
+
 def coach_settings():
     raw = saved_coach()
     if raw.get("provider") not in PROVIDERS:
@@ -966,7 +972,7 @@ def coach_settings():
         return {"provider": "other", "model": "", "baseUrl": lmstudio_address(), "apiKey": ""}
     return {
         "provider": raw["provider"],
-        "model": str(raw.get("model") or "").strip()[:100],
+        "model": coach_model(raw["provider"], str(raw.get("model") or "").strip()[:100]),
         "baseUrl": str(raw.get("baseUrl") or "").strip()[:300],
         "apiKey": str(raw.get("apiKey") or "").strip(),
     }
@@ -986,7 +992,7 @@ def _save_coach(body):
         raise ValueError("Pick which model answers.")
     new = {
         "provider": body["provider"],
-        "model": " ".join(str(body.get("model") or "").split())[:100],
+        "model": coach_model(body["provider"], " ".join(str(body.get("model") or "").split())[:100]),
         "baseUrl": str(body.get("baseUrl") or "").strip()[:300] if body["provider"] == "other" else "",
     }
     if new["provider"] == "other" and not re.match(r"https?://", new["baseUrl"]):
