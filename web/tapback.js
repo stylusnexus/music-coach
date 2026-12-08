@@ -26,7 +26,14 @@ export function createTapback(box, host) {
   let turn = 0;
   let note = '';
 
-  const later = (time, fn) => timers.push(setTimeout(fn, Math.max(0, (time - host.engine().ctx.currentTime) * 1000)));
+  function later(time, fn) {
+    const remaining = time - host.engine().ctx.currentTime;
+    if (remaining <= 0) {
+      fn();
+      return;
+    }
+    timers.push(setTimeout(() => later(time, fn), Math.max(1, Math.ceil(remaining * 1000))));
+  }
 
   // Every round's sounds go through one node, so stopping silences the queued ones too.
   let bus = null;
@@ -78,7 +85,8 @@ export function createTapback(box, host) {
     }
     hidden = set.hidden;
     result = null;
-    note = 'Listen. It plays twice.';
+    const hits = `${rhythm.hits.length} hits`;
+    note = `Listen for ${hits}. The same pattern plays twice. You’ll copy it once.`;
     phase = 'listen';
     host.quiet(true);
     const engine = host.engine();
@@ -92,8 +100,12 @@ export function createTapback(box, host) {
       for (let i = 0; i < 4; i++) sound('click', zero + i * BEAT, 0.5);
       taps = [];
       phase = 'tap';
-      note = 'Wait for four clicks, then tap it back once, using any note key.';
+      note = 'Get ready. Wait for four count-in clicks.';
       render();
+      later(zero, () => {
+        note = `Tap now. Copy the drum pattern once (${hits} total). Use the clicks to keep time.`;
+        render();
+      });
       later(zero + 4 * BEAT + 0.3, finish);
     });
     render();
@@ -199,7 +211,9 @@ export function createTapback(box, host) {
       const shown = phase === 'result' ? level : set.index;
       row.append(el('strong', { textContent: `Level ${shown + 1}: ${LEVELS[shown].title}` }));
     }
-    parts.push(row);
+    parts.push(row, el('p', {
+      textContent: 'We’ll play the rhythm twice. Then it’s your turn to try 1 round.',
+    }));
     const actions = el('div', { className: 'tap-row' });
     if (busy) actions.append(button('Stop', () => {
       stop();

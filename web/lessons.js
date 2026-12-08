@@ -251,7 +251,8 @@ const ALL_LESSONS = [
     steps: [
       'Press ▶ Play the rhythm below these steps. The first time, tap along with the clicks so the app learns how delayed your sound is.',
       'Say the words under the filled boxes out loud once.',
-      'Listen to the rhythm twice. Wait for four clicks, then tap it back once with any note key, such as A.',
+      'We’ll play the rhythm twice. Then it’s your turn to try 1 round.',
+      'Wait for “Tap now,” then copy the drum pattern once with any note key, such as A. The clicks help you keep time.',
       'Each box says on time, early, late, missed or extra. Press Again until every hit is on time.',
     ],
     setup: { sound: 'epiano', arp: false, drums: false, bpm: 80 },

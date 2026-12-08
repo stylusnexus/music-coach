@@ -1344,12 +1344,16 @@ test('tap it back panel: a round plays twice, listens, then marks each tap', asy
   p.press('▶ Play the rhythm');
   assert.ok(p.quiet);
   assert.equal(p.sounds.filter((s) => s.kind === 'kick').length, 4); // two hits, twice
+  assert.match(p.text(), /We’ll play the rhythm twice\. Then it’s your turn to try 1 round\./);
+  assert.match(p.text(), /Listen for 2 hits\. The same pattern plays twice\. You’ll copy it once\./);
   assert.equal(p.tapback.tap(), false); // while listening, a key is not a tap
   p.until(11);
+  assert.match(p.text(), /Get ready. Wait for four count-in clicks/);
   assert.ok(p.tapback.tap()); // during the count-in: sounds, doesn't count
   p.until(12.15);
   p.tapback.tap();
   p.until(13.65);
+  assert.match(p.text(), /Tap now\. Copy the drum pattern once \(2 hits total\)/);
   p.tapback.tap();
   p.until(15.6);
   assert.deepEqual(p.finished, [{ clean: true, level: 0 }]);
@@ -1357,6 +1361,26 @@ test('tap it back panel: a round plays twice, listens, then marks each tap', asy
   assert.ok(!p.quiet);
   assert.ok(p.labels().includes('Again') && p.labels().includes('Next rhythm'));
   assert.equal(p.tapback.tap(), false);
+});
+
+test('tap it back panel: level 2 holds the full replay bar on the audio clock', async (t) => {
+  const p = await tapPanel(t);
+  p.state = { level: 1, open: 1, streak: 0 };
+  p.press('▶ Play the rhythm');
+  p.until(12.16);
+  p.tapback.tap();
+  p.until(13.275);
+  p.tapback.tap();
+  p.until(13.65);
+  p.tapback.tap();
+  // Wall time can advance without the audio clock (for example during suspension).
+  t.mock.timers.tick(4000);
+  assert.deepEqual(p.finished, []);
+  p.until(14.4); // Beat four is still inside the response window.
+  assert.match(p.text(), /Tap now/);
+  assert.ok(p.labels().includes('Stop'));
+  p.until(15.6);
+  assert.deepEqual(p.finished, [{ clean: true, level: 1 }]);
 });
 
 test('tap it back panel: an extra tap in a hit box stays visible', async (t) => {
