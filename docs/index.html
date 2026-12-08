@@ -158,6 +158,12 @@
     .shots figure { margin: 0; }
     .shots img { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--line); }
     figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .walkthrough { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+    .walkthrough .card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 20px; }
+    .walkthrough .visuals { min-width: 0; display: grid; gap: 12px; }
+    .walkthrough figure { margin: 0; }
+    .walkthrough img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .walkthrough kbd { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
     .why { border-left: 3px solid var(--accent); padding: 4px 0 4px 24px; max-width: 720px; margin: 0; }
     .why p { margin: 0 0 12px; font-size: 19px; }
     .why .sign { color: var(--muted); font-size: 16px; margin: 0; }
@@ -166,6 +172,7 @@
       .steps li { padding-right: 12px; }
       .steps .button { padding-inline: 14px; }
       .hero { padding-top: 24px; }
+      .walkthrough .card { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
@@ -193,7 +200,7 @@
 
     <figure class="shot">
       <img src="img/app.jpg" width="1600" height="1000" alt="Music Coach’s Hear the sound lesson, with guided steps and an on-screen piano keyboard.">
-      <figcaption>Start with one note. The first lesson shows which keys to press and checks your progress as you play.</figcaption>
+      <figcaption>Start with one note. Then <a href="#first-sketch">follow the three steps to save your first sketch</a>.</figcaption>
     </figure>
 
     <section>
@@ -204,21 +211,50 @@
       </blockquote>
     </section>
 
-    <section>
+    <section id="first-sketch">
       <h2>From your first note to a GarageBand sketch</h2>
+      <ol class="walkthrough" aria-label="Steps to make a first sketch" role="list">
+        <li class="card">
+          <div>
+            <h3>1. Play a chord with your computer keys</h3>
+            <p>Open <strong>Hear the sound</strong> in Music Coach. Hold <kbd>A</kbd>, <kbd>D</kbd>, and <kbd>G</kbd> together to play C major.</p>
+          </div>
+          <figure>
+            <a href="img/sketch-keys.jpg"><img src="img/sketch-keys.jpg" width="782" height="151" loading="lazy" alt="Music Coach’s on-screen piano with C, E, and G held."></a>
+            <figcaption>The lit piano keys show which notes you’re playing.</figcaption>
+          </figure>
+        </li>
+        <li class="card">
+          <div>
+            <h3>2. Record and save a MIDI sketch</h3>
+            <p>Press <strong>Record sketch</strong> and wait for the next bar. Play your chord again, press <strong>Stop</strong>, name it, and press <strong>Save sketch</strong>.</p>
+          </div>
+          <figure>
+            <a href="img/sketch-save.jpg"><img src="img/sketch-save.jpg" width="820" height="71" loading="lazy" alt="Music Coach’s save panel with First sketch entered and the Save sketch button beside it."></a>
+            <figcaption>The MIDI sketch saves the notes you played so you can edit them later.</figcaption>
+          </figure>
+        </li>
+        <li class="card">
+          <div>
+            <h3>3. Open your sketch in GarageBand</h3>
+            <p>In <strong>Sketches</strong>, choose <strong>Show in Finder</strong>. Drag the <code>.mid</code> file onto the GarageBand icon in the Dock. GarageBand opens a new project with editable tracks.</p>
+          </div>
+          <div class="visuals">
+            <figure>
+              <a href="img/sketch-finder.jpg"><img src="img/sketch-finder.jpg" width="262" height="43" loading="lazy" alt="The saved First sketch in Music Coach with Show in Finder beside it."></a>
+            </figure>
+            <figure>
+              <a href="img/sketch-garageband.jpg"><img src="img/sketch-garageband.jpg" width="1200" height="752" loading="lazy" alt="GarageBand’s timeline with green MIDI regions for guitar, bass, and drums on separate tracks."></a>
+              <figcaption>An example sketch opened in GarageBand. Choose sounds and edit the notes on each track.</figcaption>
+            </figure>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Keep learning</h2>
       <div class="grid">
-        <div class="card">
-          <h3>Play a chord or build a beat</h3>
-          <p>Start with a short guided lesson. Use the built-in keyboard, drum machine, looper, and sampler to put a few sounds together.</p>
-        </div>
-        <div class="card">
-          <h3>Save a MIDI sketch</h3>
-          <p>Record the notes you played as a MIDI file. Separate controls let you record a sketch, a loop, or a mic sample.</p>
-        </div>
-        <div class="card">
-          <h3>Continue in GarageBand</h3>
-          <p>Take your sketch into GarageBand and learn its tools step by step, with real screenshots: tracks, the grid, the Piano Roll, mixing, fades and exporting a song, and how to make your instruments sound real. Optionally, carry it on to GarageBand on your iPhone or iPad.</p>
-        </div>
         <div class="card">
           <h3>Lessons that notice</h3>
           <p>Short lessons tick themselves off as you play. A take coach scores chords, timing, feel, sound, and ending from what it measured. An optional AI coach can suggest one thing to try next.</p>
