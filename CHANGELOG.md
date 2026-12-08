@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.0](https://github.com/stylusnexus/music-coach/compare/v0.8.2...v0.9.0) (2026-12-08)
+
+
+### Added
+
+* **coach:** find AI apps running on your Mac ([#118](https://github.com/stylusnexus/music-coach/issues/118)) ([66422fe](https://github.com/stylusnexus/music-coach/commit/66422feb4edaf8e53cbcd4a40192b4a9c444ae60)), closes [#117](https://github.com/stylusnexus/music-coach/issues/117)
+* **lessons:** add tap-it-back rhythm practice ([#116](https://github.com/stylusnexus/music-coach/issues/116)) ([343210d](https://github.com/stylusnexus/music-coach/commit/343210d3f9e79c8cc4fe04e1869244e2f071b88d)), closes [#115](https://github.com/stylusnexus/music-coach/issues/115)
+
+
+### Fixed
+
+* **coach:** replace retiring openai preset ([#120](https://github.com/stylusnexus/music-coach/issues/120)) ([bef49b1](https://github.com/stylusnexus/music-coach/commit/bef49b1197e01353c6a6776c43d24872b6d90e0e))
+* **lessons:** clarify the rhythm replay ([#121](https://github.com/stylusnexus/music-coach/issues/121)) ([3678dea](https://github.com/stylusnexus/music-coach/commit/3678dea0470639554253eb77f68f25ad1249241b))
+
 ## [0.8.2](https://github.com/stylusnexus/music-coach/compare/v0.8.1...v0.8.2) (2026-09-24)
 
 
