@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/stylusnexus/music-coach/compare/v0.10.1...v0.10.2) (2026-12-08)
+
+
+### Documentation
+
+* **site:** show how to make a first sketch ([#127](https://github.com/stylusnexus/music-coach/issues/127)) ([04a1a1b](https://github.com/stylusnexus/music-coach/commit/04a1a1b1a37b62becaa75785d5ff57a179b7c435))
+
 ## [0.10.1](https://github.com/stylusnexus/music-coach/compare/v0.10.0...v0.10.1) (2026-12-08)
 
 
