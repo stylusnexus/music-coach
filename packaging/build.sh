@@ -15,6 +15,11 @@ osacompile -s -o "$APP" packaging/launcher.applescript
 mkdir -p "$APP/Contents/Resources/app"
 cp -R server.py web "$APP/Contents/Resources/app/"
 cp packaging/MusicCoach.icns "$APP/Contents/Resources/"
+# Newer osacompile versions name the stock applet icon in an asset catalog.
+# Drop that lookup so macOS uses the custom ICNS instead.
+if plutil -extract CFBundleIconName raw "$APP/Contents/Info.plist" >/dev/null 2>&1; then
+  plutil -remove CFBundleIconName "$APP/Contents/Info.plist"
+fi
 plutil -replace CFBundleIconFile -string MusicCoach.icns "$APP/Contents/Info.plist"
 # The app shows this version; Finder's Get Info reads it from Info.plist.
 echo "$VERSION" > "$APP/Contents/Resources/app/VERSION"
