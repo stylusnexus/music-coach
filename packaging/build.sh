@@ -14,6 +14,8 @@ mkdir -p "$OUT"
 osacompile -s -o "$APP" packaging/launcher.applescript
 mkdir -p "$APP/Contents/Resources/app"
 cp -R server.py web "$APP/Contents/Resources/app/"
+cp packaging/MusicCoach.icns "$APP/Contents/Resources/"
+plutil -replace CFBundleIconFile -string MusicCoach.icns "$APP/Contents/Info.plist"
 # The app shows this version; Finder's Get Info reads it from Info.plist.
 echo "$VERSION" > "$APP/Contents/Resources/app/VERSION"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
