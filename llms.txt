@@ -1,0 +1,12 @@
+# Music Coach
+
+> Free, open-source Mac app for beginners learning to make music and use GarageBand. Practice with computer keys or a MIDI keyboard, save a MIDI sketch, and continue in GarageBand.
+
+## Start here
+
+- [Website and setup](https://stylusnexus.github.io/music-coach/): requirements, download, and first-run steps.
+- [Product overview for AI tools](https://stylusnexus.github.io/music-coach/llms.txt): features, compatibility, coach setup, and privacy.
+- [README](README.md): installation, lessons, and features.
+- [Architecture](architecture/index.md): local server, browser app, data boundaries, and packaging.
+- [Contributing](CONTRIBUTING.md): how to run and test the project.
+- [Changelog](CHANGELOG.md): changes by release.

@@ -15,7 +15,7 @@ step, with screenshots: tracks, the grid, the Piano Roll, mixing, fades and
 exporting. You don't need to play an instrument: a small MIDI keyboard helps,
 and your computer keys work too.
 
-![Music Coach: a lesson, the chord display and the keyboard](docs/img/app.jpg)
+![Music Coach: the first lesson and on-screen keyboard](docs/img/app.jpg)
 
 It runs on your Mac and opens in Chrome. Your files stay on your Mac, and
 there's no account.
@@ -34,7 +34,7 @@ you.
 
 - **53 short lessons in six sections.**
   - **Basics:** your first chord, four chords that carry a song, major and
-    minor, letting an arpeggiator do the picking, a drum machine, 7th chords,
+    minor, letting an arpeggiator do the picking, a drum machine, tapping rhythms back, 7th chords,
     recording a sketch, and taking it to GarageBand.
   - **Quick wins:** build a beat, cut up a loop in the sampler, build a piece
     in layers with the looper.
@@ -57,6 +57,8 @@ you.
 - **A studio:** sounds, effects, arpeggiator, drum patterns and your own beat
   grid, bass and drone layers, a looper, a sampler (it can record a sound from
   your microphone and chop it up), a mixer, and a progression builder.
+  Separate controls record a MIDI sketch, a loop, or a mic sample. Beat-grid
+  cells and studio toggles report their state to screen readers.
 - **Your sample packs in the Sampler:** point it at your sample folders and it
   finds every pack in them, sorts them under headings (Drums, Bass, Keys,
   Strings, Texture, Vocals, Other) and lets you search every loop by name.
@@ -67,7 +69,9 @@ you.
   from the artist's or label's Bandcamp page when you press Hear it.
 - **Chords and keys:** a chord explorer, a circle-of-fifths wheel, a key
   picker with scale lock, and a way to find a song's key by ear.
-- **Ear lab:** short ear-training drills that unlock as you go.
+- **Ear lab:** short ear-training drills that unlock as you go. In **Tap it
+  back**, listen to a rhythm twice, then copy it once with your computer keys
+  or a MIDI keyboard.
 - **A take coach:** record a take and it scores chords, timing, feel, sound and
   ending from what it measured. It can't hear you; it only scores the numbers.
 - **Your gear:** it finds the plugins on your Mac and sorts them by what they
@@ -91,10 +95,9 @@ you.
 ## Start
 
 **The app:** [download Music Coach](https://github.com/stylusnexus/music-coach/releases/latest/download/Music.Coach.zip)
-(the latest release, about 1 MB). Unzip it and drag **Music Coach** to your
+(the latest release). Unzip it and drag **Music Coach** to your
 Applications folder (from Downloads, macOS runs a temporary copy, and
-Uninstall can't remove that). Then double-click it. It's signed and checked
-by Apple, so macOS opens it without a warning. It starts the coach, which listens only on this Mac at
+Uninstall can't remove that). Then double-click it. The app is signed and notarized. It starts the coach, which listens only on this Mac at
 http://localhost:8765, and opens Chrome.
 
 Which version do you have? It's next to the name at the top of the app, in
