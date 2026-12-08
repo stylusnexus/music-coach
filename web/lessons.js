@@ -83,8 +83,8 @@ const PHRASES = {
   samplerStart: (e) => (e.loopGroups.has('Minipops drum loops')
     ? 'The sound is "Sampler". Pick a loop from the list. "Can Ballad" in the Minipops drum loops is a good start. The tempo changes to match it.'
     : e.loopGroups.size
-      ? 'The sound is "Sampler". Pick a loop from the list, or press ● Record a sound to sample your own. A loop with its tempo in the name sets the tempo to match.'
-      : `The sound is "Sampler". Press ● Record a sound${e.tags.microphone ? ` with ${yours(e.tags.microphone, e)}` : ''} and hum, tap or clap for 3 to 5 seconds, then press it again to stop. Your recording becomes the loop, cut into 8 slices. Can and Cluster sampled the room around them.`),
+      ? 'The sound is "Sampler". Pick a loop from the list, or press ◉ Record mic sample to sample your own. A loop with its tempo in the name sets the tempo to match.'
+      : `The sound is "Sampler". Press ◉ Record mic sample${e.tags.microphone ? ` with ${yours(e.tags.microphone, e)}` : ''} and hum, tap or clap for 3 to 5 seconds, then press it again to stop. Your recording becomes the loop, cut into 8 slices. Can and Cluster sampled the room around them.`),
   loopCheck: (e) => (e.loopGroups.size ? 'Load a loop' : 'Record a sound'),
   textureTip: (e) => (e.loopGroups.has('Tape fragments') || e.loopGroups.has('VP-330 string loops')
     ? 'Try a tape fragment or a VP-330 string loop: slices of those make instant textures.'
@@ -99,8 +99,8 @@ const PHRASES = {
   tapeStep: (e) => (e.loopGroups.has('Tape fragments')
     ? 'Switch the sound to Sampler, pick a tape fragment, and turn on Half speed and Reverse. Play one slice every few seconds and let it hang.'
     : e.loopGroups.size
-      ? 'Switch the sound to Sampler. Pick a loop, or press ● Record a sound and hum or rumble for a few seconds. Turn on Half speed and Reverse, then play one slice every few seconds and let it hang.'
-      : 'Switch the sound to Sampler and press ● Record a sound: hum low or rumble for 3 to 5 seconds, then press it again. Turn on Half speed and Reverse, then play one slice every few seconds and let it hang.'),
+      ? 'Switch the sound to Sampler. Pick a loop, or press ◉ Record mic sample and hum or rumble for a few seconds. Turn on Half speed and Reverse, then play one slice every few seconds and let it hang.'
+      : 'Switch the sound to Sampler and press ◉ Record mic sample: hum low or rumble for 3 to 5 seconds, then press it again. Turn on Half speed and Reverse, then play one slice every few seconds and let it hang.'),
   // Basics speak technique first; a copy that began with the Durutti examples keeps them.
   hearWhy: (e) => (e.durutti
     ? 'The Durutti Column sound is mostly three effects on a clean, plucked tone: chorus (shimmer), echo (repeats), and reverb (space). Hearing each one on its own is how you learn to reach for it later.'
@@ -120,7 +120,7 @@ const PHRASES = {
   // With a microphone added and loops to pick from, recording your own is an extra;
   // with no loops, samplerStart already opens with it.
   micStep: (e) => (e.tags.microphone && e.loopGroups.size
-    ? `Record your own: press ● Record a sound${e.tags.microphone ? ` with ${yours(e.tags.microphone, e)}` : ''} and make a noise for a few seconds: your voice, a cup, keys, a door. It is cut into 8 slices the same way. Can and Cluster sampled the room around them.`
+    ? `Record your own: press ◉ Record mic sample${e.tags.microphone ? ` with ${yours(e.tags.microphone, e)}` : ''} and make a noise for a few seconds: your voice, a cup, keys, a door. It is cut into 8 slices the same way. Can and Cluster sampled the room around them.`
     : ''),
 };
 
@@ -347,7 +347,7 @@ const ALL_LESSONS = [
     why: 'A sketch you keep is worth more than a perfect take you never saved. Recording starts at the next bar and captures your chords, the picking and the drums.',
     steps: [
       'Pick a chart speed you like. 90–100 is relaxed.',
-      'Press Record. It starts on the next "1".',
+      'Press Record sketch. It starts on the next "1".',
       'Play the chart through once (8 bars), then press Stop.',
       'Name the sketch and save it.',
     ],
@@ -608,7 +608,7 @@ const ALL_LESSONS = [
       'E-Piano, pattern "ripple", Arp and Latch on, drums on "simple", 80 BPM. Swing is already up and Wobble is on. Tap Fmaj7 (F A C E).',
       'Listen to the drums: the in-between hits land late. Turn Swing down to 0 and back up to hear the difference.',
       'Follow the chart: Fmaj7, Em7 (E G B D), Dm7 (D F A C), Cmaj7 (C E G B). Each chord is one white key lower.',
-      'Optional: switch the sound to Sampler, press ● Record a sound and hum or tap for a few seconds, then play the slices over the beat. Lo-fi loves a found sound.',
+      'Optional: switch the sound to Sampler, press ◉ Record mic sample and hum or tap for a few seconds, then play the slices over the beat. Lo-fi loves a found sound.',
       'In GarageBand: put the chords on an electric piano, add a vintage drum kit, and turn the kit\'s Swing up in the Drummer or Piano Roll settings.',
     ],
     setup: { sound: 'epiano', arp: true, latch: true, arpPattern: 'ripple', drums: true, drumPattern: 'simple', swing: 0.6, bpm: 80, brightness: 0.55, fx: { wobble: true, chorus: false, echo: false, reverb: true } },
@@ -860,7 +860,7 @@ const ALL_LESSONS = [
       'Press Loop again: at the start of the loop, your next 2 bars become a new layer on top.',
       'Change the Sound between layers: {Moog} for one, {VP330} for another. Each layer keeps its own sound.',
       'Made a mess? Undo layer removes only the last one. Stop (Esc) pauses the loop; Loop plays it again.',
-      'Let it play and listen: that is a piece. To keep it, press the red Record button while it plays and save the sketch.',
+      'Let it play and listen: that is a piece. To keep it, press Record sketch while it plays and save the sketch.',
     ],
     setup: { sound: 'moog-bass', arp: false, drums: false, bpm: 90 },
     checks: [
@@ -974,7 +974,7 @@ const ALL_LESSONS = [
       'Hear the beat: a sped-up breakbeat slowed right down becomes a heavy, lazy groove.',
       'Follow the chart: Dm7, then Gm7 (G A# D F). Two soft chords are enough for a whole track.',
       'Hold Throw (in Effects) on a few single notes, the dub way, and let them echo away.',
-      'Optional: switch the sound to Sampler, press ● Record a sound and hum a low note or tap a table, then play slices over the beat.',
+      'Optional: switch the sound to Sampler, press ◉ Record mic sample and hum a low note or tap a table, then play slices over the beat.',
       'In GarageBand: put the chords on an electric piano, the drums on a vintage kit, and add a long echo to the chords.',
     ],
     // Optional plugins, linked to each maker's own page. The lesson never needs them.
