@@ -14,6 +14,7 @@ import urllib.request
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import server  # noqa: E402
@@ -460,6 +461,39 @@ class CoachSettingsTest(unittest.TestCase):
         self.assertEqual(sent["url"], base + "/chat/completions")
         self.assertEqual(sent["payload"]["response_format"]["type"], "json_schema")
         self.assertEqual(sent["headers"], {})
+
+    def test_openai_preset_and_retired_saved_models_use_gpt_6_luna(self):
+        config = server.DATA / "coach.json"
+        for saved, expected in (
+            ("", "gpt-6-luna"),
+            ("gpt-5-nano", "gpt-6-luna"),
+            ("gpt-5-nano-2025-08-07", "gpt-6-luna"),
+            ("another-model", "another-model"),
+        ):
+            with self.subTest(saved=saved):
+                server.write_json(config, {"provider": "openai", "model": saved, "apiKey": "sk-test"}, private=True)
+                with mock.patch.object(server, "post_json", return_value={
+                    "choices": [{"message": {"content": "reply"}}],
+                }) as post:
+                    _, model = server.complete("s", "u", 10, 0)
+                self.assertEqual(model, expected)
+                self.assertEqual(post.call_args.args[1]["model"], expected)
+                self.assertEqual(server.saved_coach()["model"], saved)
+                shown = server.public_coach(server.coach_settings())
+                self.assertEqual(shown["defaults"]["openai"], "gpt-6-luna")
+                self.assertEqual(shown["model"], expected if saved else "")
+
+    def test_only_the_openai_preset_replaces_retired_model_names(self):
+        for provider, expected in (("openai", "gpt-6-luna"), ("other", "gpt-5-nano")):
+            with self.subTest(provider=provider):
+                settings = server.save_coach({
+                    "provider": provider,
+                    "model": "gpt-5-nano",
+                    "baseUrl": "http://localhost:1234/v1",
+                })
+                self.assertEqual(settings["model"], expected)
+                self.assertEqual(server.saved_coach()["model"], expected)
+                self.assertEqual(server.coach_settings()["model"], expected)
 
     def test_an_address_on_this_mac_is_ready_only_while_it_answers(self):
         settings = {"provider": "other", "model": "m", "baseUrl": "http://127.0.0.1:9/v1", "apiKey": ""}

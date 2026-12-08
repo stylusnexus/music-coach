@@ -141,7 +141,7 @@ writes a short summary under a take's scores. Press **Coach model** at the top
 of the app to pick one:
 
 - **OpenAI or Anthropic**: paste your own API key. The defaults are small, cheap
-  models (gpt-5-nano, Claude Haiku 4.5), well under a cent per question.
+  models (GPT-6 Luna, Claude Haiku 4.5), well under a cent per question.
 - **Another service that works like OpenAI's**, such as Bionic, Ollama or
   OpenRouter: its address, the model name, and a key if it needs one.
 
