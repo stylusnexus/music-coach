@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/stylusnexus/music-coach/compare/v0.10.0...v0.10.1) (2026-12-08)
+
+
+### Fixed
+
+* **icon:** show the custom icon in finder ([#125](https://github.com/stylusnexus/music-coach/issues/125)) ([6f1c7b8](https://github.com/stylusnexus/music-coach/commit/6f1c7b8654cc6b4a82ea87576f564eb42343eba8))
+
 ## [0.10.0](https://github.com/stylusnexus/music-coach/compare/v0.9.0...v0.10.0) (2026-12-08)
 
 
