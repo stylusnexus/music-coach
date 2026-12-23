@@ -32,7 +32,7 @@ you.
 
 ## What's inside
 
-- **53 short lessons in six sections.**
+- **56 short lessons in seven sections.** Many end with a tip to try.
   - **Basics:** your first chord, four chords that carry a song, major and
     minor, letting an arpeggiator do the picking, a drum machine, tapping rhythms back, 7th chords,
     recording a sketch, and taking it to GarageBand.
@@ -42,6 +42,8 @@ you.
     hums underneath, echo short tunes back, and hear tension and rest. It
     starts from middle C and counts notes from home (1 to 7) instead of naming
     them. Open any time.
+  - **Write a song (optional):** write a tune that answers itself, make a
+    chorus feel bigger than its verse, and map the parts of a song you love.
   - **GarageBand skills:** the map, drag and drop, the grid, the Piano Roll,
     making instruments sound played, multi-tracking, blending, fades,
     exporting. Most steps have a screenshot.

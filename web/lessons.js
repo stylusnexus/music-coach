@@ -167,6 +167,7 @@ const ALL_LESSONS = [
     title: 'Your first chord: E minor',
     minutes: 5,
     why: 'A chord is three or more notes played together. E minor is three white keys, one gap apart each: E, G, B. It sounds wistful, and it is home base for everything that follows.',
+    tip: 'The top and bottom notes of a chord are the easiest to hear. The middle one hides. Play the three notes one at a time, then together, and listen for where it went.',
     steps: [
       'Find the highlighted keys: E, G and B. All white.',
       'Press all three together and hold. The big display should say "Em".',
@@ -181,6 +182,7 @@ const ALL_LESSONS = [
     title: 'Four chords that carry a song',
     minutes: 10,
     why: 'Em, C, G and D share most of their notes, so moving between them feels smooth. Thousands of songs use only these four. Each is three white keys, except D, which has one black key (F#).',
+    tip: 'Worried these chords are used up? Nobody owns a common run of chords. The tune, the rhythm and the sounds you add are what make a song yours.',
     steps: [
       'Em = E G B.',
       'C = C E G. Slide your hand down one white key from Em and it is nearly there.',
@@ -202,6 +204,7 @@ const ALL_LESSONS = [
     title: 'Let the machine do the picking',
     minutes: 5,
     why: '{pickWhy} The arpeggiator does that picking for you: hold a chord, and it plays the notes one after another in time.',
+    tip: 'How you play a chord changes its mood as much as which chord it is. Fast picking feels restless; a few slow notes feel calm.',
     steps: [
       'Arp is on, with Latch: tap a chord once and it keeps playing.',
       'Tap E minor and listen for two bars (count 1-2-3-4, twice).',
@@ -216,6 +219,7 @@ const ALL_LESSONS = [
     title: 'Change chords with the count',
     minutes: 10,
     why: 'Songs change chord on the beat, usually at the start of a bar. The chart shows two bars of each chord. The next chord flashes on the last beat, so you know when to move.',
+    tip: 'Stuck on one change? Lower the tempo until you can land it five times in a row, then raise it by 5. Repeating a mistake at full speed only teaches you the mistake.',
     steps: [
       'The click counts 1-2-3-4. The chart shows which chord is up now.',
       'Tap the new chord when the chart moves. With Latch on you only need to tap, not hold.',
@@ -235,6 +239,7 @@ const ALL_LESSONS = [
     title: 'Add a drum machine',
     minutes: 10,
     why: '{drumWhy}',
+    tip: 'If a part drags, try a busier drum pattern before you raise the tempo. More hits per bar can feel faster at the same speed.',
     steps: [
       'Switch Drums on. Try the three patterns and keep the one you like.',
       'Play the chart again over the drums for 4 bars.',
@@ -248,6 +253,7 @@ const ALL_LESSONS = [
     title: 'Tap the beat back',
     minutes: 10,
     why: 'A rhythm is when the notes land. Count one bar as "1 and 2 and 3 and 4 and": the numbers are the beats, and each "and" falls halfway between two beats. Copying a rhythm by tapping it teaches you to hear where each hit sits.',
+    tip: 'Hits on the numbers feel firm. Hits on an "and" feel like they pull you along. Moving one hit from a number to an "and" can change the whole mood.',
     steps: [
       'Press ▶ Play the rhythm below these steps. The first time, tap along with the clicks so the app learns how delayed your sound is.',
       'Say the words under the filled boxes out loud once.',
@@ -266,6 +272,7 @@ const ALL_LESSONS = [
     title: 'The bittersweet colour: 7th chords',
     minutes: 10,
     why: 'Add one more note to a chord and the mood shifts. Em7 (E G B D) and Cmaj7 (C E G B) sound open and unresolved, happy and sad at once. {bitterWhy}',
+    tip: 'A 7th chord feels slightly unfinished. Play one just before a plain chord, and the plain chord sounds more like arriving.',
     steps: [
       'Em7 = E G B D. Your Em plus one more white key on top.',
       'Cmaj7 = C E G B. Your C plus B on top.',
@@ -285,6 +292,7 @@ const ALL_LESSONS = [
     title: 'A melody on top',
     minutes: 10,
     why: 'E minor pentatonic is five notes, E G A B D, all white keys, and none of them clash with our chords. You cannot play a wrong note here, so you can just explore.',
+    tip: 'Most tunes you can sing move to the next note along and jump only now and then. After a big jump up, try stepping back down.',
     steps: [
       'The Arp is off. Use every white key except C and F.',
       'Play slowly. Leave gaps and let the echo answer you.',
@@ -299,6 +307,7 @@ const ALL_LESSONS = [
     title: 'Find home by ear',
     minutes: 10,
     why: "Every tune has a home note: the one where it sounds finished. A low home note hums underneath while you look for it, using only your ears. No note names needed. The app can't hear you; it only sees which key you hold.",
+    tip: 'This works on real songs too. Hum one note while a song plays, and move it until the song could stop right there. That note is home.',
     steps: [
       'Press Start if you haven\'t. The home note hums underneath. Home note, below these steps, turns it off and on.',
       'Play the white keys in the middle of the keyboard, one at a time, slowly.',
@@ -317,6 +326,7 @@ const ALL_LESSONS = [
     title: 'Echo: play back what you hear',
     minutes: 10,
     why: 'Copying a short tune by ear is how most musicians learn. The app plays 3 notes; you play them back. They are always white keys between middle C and G, and the first ones start on home. After each echo you see the notes counted from home: 1 is home, 2 is the next white key up, and so on.',
+    tip: 'Hum the first note before you touch a key, then play it to check. Hearing it in your head first is the skill.',
     steps: [
       'Press ▶ Play 3 notes below these steps. Listen. Press it again as often as you like.',
       'Find the first note: is it home, or higher? Then the next one, then the last.',
@@ -331,6 +341,7 @@ const ALL_LESSONS = [
     title: 'Tension and rest',
     minutes: 10,
     why: 'Over home, some notes feel calm: 1, 3 and 5 (home, two white keys up, and four white keys up). The others feel restless and lean toward a calm neighbour. Moving from restless to calm is what makes a tune sound like it arrives.',
+    tip: 'Stay on the restless note a little longer before you land. The longer the wait, the better the landing feels.',
     steps: [
       'With the home note on, play 2: the white key just above home. Hear how it leans?',
       'Step down to home and hold it for 2 seconds. That lean, then land, is tension and rest.',
@@ -341,10 +352,74 @@ const ALL_LESSONS = [
     checks: [{ type: 'resolve', count: 3, seconds: 2, label: 'Land 3 different restless notes on a calm one' }],
   },
   {
+    id: 'write-a-tune',
+    title: 'Write a tune that answers itself',
+    minutes: 15,
+    why: 'Many tunes work like a conversation: a short line asks something, and a later line answers it. If most of a line stays the same and only a little changes, people can follow it and still want to hear what comes next.',
+    tip: 'Sing or hum the line before you play it. If it is hard to sing, make it simpler: fewer notes, smaller jumps.',
+    steps: [
+      'Make up a short line of 3 to 5 notes on the white keys. Move mostly to the key next door, with one bigger jump at most.',
+      'Play that line twice, the same both times.',
+      'For the third line, keep the rhythm but change the last note or two. Stop on a note that feels unfinished, such as the white key just above middle C.',
+      'Play the first line again, but end it on middle C and hold that key for 2 seconds. That is the answer.',
+      'Press Record sketch, play all four lines, then press Stop. Name the sketch and save it.',
+    ],
+    setup: { sound: 'epiano', arp: false, drums: false, drone: true, homeNote: 60, key: 'C major', bpm: 90 },
+    checks: [
+      { type: 'scaleNotes', key: 'C major', count: 16, label: 'Play 16 notes on the white keys' },
+      { type: 'homeHold', count: 1, seconds: 2, label: 'With the home note on, end on middle C and hold it for 2 seconds' },
+      { type: 'recorded', bars: 4, label: 'Record at least 4 bars' },
+      { type: 'saved', label: 'Save the sketch' },
+    ],
+  },
+  {
+    id: 'verse-chorus',
+    title: 'Small verse, big chorus',
+    minutes: 15,
+    why: 'Most songs swap between two parts. The verse tells the story and stays small. The chorus is the part people sing along to, and it feels big because the verse before it was not. You already know the chords: here Em and C are the verse, and G and D are the chorus.',
+    tip: 'If the chorus still doesn\'t feel big, don\'t add to it. Take something out of the verse instead.',
+    steps: [
+      'Drums and Bass are off. Each box in the chart is one bar, so Em twice means stay on Em for two bars. Tap Em, then C when the chart reaches it. That is the verse: only the picking.',
+      'When the chart reaches G, tap G, then switch Drums and Bass on. That is the chorus. A bar late is fine.',
+      'When the chart comes back to Em, switch Drums and Bass off again. Hear how the song gets smaller.',
+      'Now record it. Press Record sketch, play the verse and the chorus once (8 bars), then press Stop.',
+      'Name the sketch and save it.',
+    ],
+    setup: { sound: 'guitar', arp: true, latch: true, arpPattern: 'picking', drums: false, bass: false, bpm: 90 },
+    chart: CHART_4,
+    checks: [
+      { type: 'arpBars', alone: true, bars: 4, label: 'Verse: 4 bars of picking with no drums or bass' },
+      { type: 'drumBars', withBass: true, bars: 4, label: 'Chorus: 4 bars with drums and bass' },
+      { type: 'recorded', bars: 8, label: 'Record at least 8 bars' },
+      { type: 'saved', label: 'Save the sketch' },
+    ],
+  },
+  {
+    id: 'map-a-song',
+    title: 'Map a song you love',
+    minutes: 15,
+    why: 'Songs are built from a few parts that come round again. Writing down where each part falls, and how big it feels, shows you how a song keeps people listening. You need a song, a pen and some paper.',
+    tip: 'The order of the parts is free for anyone to reuse. The tune, the words and the recording belong to the people who made them, so write your own.',
+    steps: [
+      'Pick a song you know well, under 4 minutes, and play it in your music player.',
+      'Write down each part as it goes by. Intro: before the singing. Verse: the words change each time. Chorus: the words and tune come back. Bridge: a different part that comes once, often near the end.',
+      'Play it again. Beside each part write how big it feels, from 1 (almost nothing) to 5 (everything at once).',
+      'Find a place where the number jumps. Listen for what changed: drums coming in, a bass, higher singing, or a gap just before. Write down one thing.',
+      'Try that one thing in your next sketch.',
+    ],
+    setup: { sound: 'guitar', arp: false, drums: false },
+    checks: [
+      { type: 'manual', label: 'Wrote down the parts in order' },
+      { type: 'manual', label: 'Gave each part a size from 1 to 5' },
+      { type: 'manual', label: 'Found one thing that makes a part feel bigger' },
+    ],
+  },
+  {
     id: 'record-sketch',
     title: 'Record an 8-bar sketch',
     minutes: 10,
     why: 'A sketch you keep is worth more than a perfect take you never saved. Recording starts at the next bar and captures your chords, the picking and the drums.',
+    tip: 'Not sure a sketch is any good? Leave it for a day and listen again. You will hear what is there, not what you meant to play.',
     steps: [
       'Pick a chart speed you like. 90–100 is relaxed.',
       'Press Record sketch. It starts on the next "1".',
@@ -427,6 +502,7 @@ const ALL_LESSONS = [
     title: 'Build your own beat',
     minutes: 15,
     why: 'Most beats are three sounds on a grid of 16 boxes, one bar long: a kick (low thump), a snare (crack) and a hi-hat (tick). Boxes 1, 5, 9 and 13 are the four beats you count: 1, 2, 3, 4. Moving a single box changes the whole feel.',
+    tip: 'The empty boxes are part of the beat. Before you add a hit, take one away and listen.',
     steps: [
       'The pattern is set to "my beat", with {cr78}. Press Drums to start it (it is silent until you fill in boxes).',
       'Kick: click boxes 1 and 9 (beats 1 and 3).',
@@ -450,6 +526,7 @@ const ALL_LESSONS = [
     title: 'Sampling: cut up a loop',
     minutes: 15,
     why: 'Sampling means turning a recording into an instrument. The app cuts a loop into 8 equal slices and puts one on each white key from middle C up. Play the slices in a new order and you make something new from something old. Can, Cluster and every hip-hop producer worked this way.',
+    tip: 'Anyone can copy a simple drum pattern, but a recording belongs to whoever made it. Practise with anything. In a song you release, use sounds you recorded or have permission to use.',
     steps: [
       '{samplerStart}',
       'Play the highlighted white keys C to C (computer keys A to K) in order: you hear the loop as recorded.',
@@ -855,6 +932,7 @@ const ALL_LESSONS = [
     title: 'Looping: build a piece in layers',
     minutes: 10,
     why: 'A looper records a short phrase and plays it back forever, so you can layer more on top. Fripp and Eno built whole albums from tape loops, and shoegaze and ambient players still loop live. You never have to play more than one short thing at a time.',
+    tip: 'Songs often have fewer things going on at once than you expect. Before you add a layer, say what it adds. If you can\'t, leave it out.',
     steps: [
       'Loop length is 2 bars. Press the blue Loop button: recording starts on the next bar. Play a few notes, or just hold one. After 2 bars it starts repeating by itself.',
       'Press Loop again: at the start of the loop, your next 2 bars become a new layer on top.',
@@ -876,6 +954,7 @@ const ALL_LESSONS = [
     title: 'Major and minor: happy and sad',
     minutes: 10,
     why: 'Every chord you have played is major or minor. The difference is one note, the middle one, moved by a single key. Major sounds bright and settled; minor sounds sad or wistful. Once you can hear it, you can make any chord darker or brighter on purpose.',
+    tip: 'Say "bright" or "dark" out loud before you look at the display. Guessing first and checking second is what trains your ear.',
     steps: [
       'Play C major: C E G (computer keys A D G). The display says "C".',
       'Move the middle note down one key, to the black key E flat (computer key E). Now it is C minor, "Cm". Listen to the mood change.',
@@ -1068,6 +1147,7 @@ const ALL_LESSONS = [
     title: 'The Piano Roll: fix and write notes',
     minutes: 15,
     why: 'The Piano Roll shows a region\'s notes as bars on a grid: up and down is pitch, left to right is time. It is the other way to make music: instead of playing a part perfectly, you record it roughly (or draw it) and fix it here.',
+    tip: 'Two low notes close together sound muddy. Keep the low end to one note at a time, and move the rest of the chord higher up.',
     guided: true,
     steps: [
       { label: 'Piano Roll open', text: 'Double-click a green region, or select it and press E. The Piano Roll opens at the bottom. Each green bar is one note: the keyboard on the left tells you which.', image: 'img/gb/pianoroll.jpg', boxes: [
@@ -1129,6 +1209,7 @@ const ALL_LESSONS = [
     title: 'Multi-tracking',
     minutes: 15,
     why: 'Multi-tracking is recording one part at a time while the others play back. It is how one person makes a whole band.',
+    tip: 'Give each track one job: beat, bass, chords or tune. If two tracks do the same job in the same range, try the song without one of them.',
     guided: true,
     steps: [
       { label: 'Added a track', text: 'Add a track: the + above the track names (or Track → New Tracks…). Choose MIDI (Software Instrument) for your keyboard, then Create.', image: 'img/gb/new-track.jpg', boxes: [{ x: 24.2, y: 30.5, w: 12.6, h: 19.3, label: 'For a MIDI keyboard' }] },
@@ -1142,6 +1223,7 @@ const ALL_LESSONS = [
     title: 'Blending: volume, pan and solo',
     minutes: 15,
     why: 'Blending is giving every part its own space: some louder, some softer, some left, some right. Practise it by ear here first, then do the same in GarageBand.',
+    tip: 'If the song sounds crowded, mute the parts one at a time. When you mute one and don\'t miss it, leave it out.',
     guided: true,
     mixer: true,
     setup: { sound: 'guitar', arp: true, latch: true, arpPattern: 'picking', bass: true, drone: true, drums: true, drumPattern: 'motorik', bpm: 100 },
@@ -1164,6 +1246,7 @@ const ALL_LESSONS = [
     title: 'Fades and arranging',
     minutes: 15,
     why: 'A fade makes a song start or end gently. GarageBand draws volume as a line over time, called automation, that you can shape by dragging points.',
+    tip: 'For a part to sound big, the part before it has to sound small. Try taking the drums out for one bar just before everything comes in.',
     guided: true,
     steps: [
       { label: 'Song fades out', text: 'Choose Mix → Create Volume Fade-Out on Main Output. GarageBand adds a Stereo Out track with a falling line at the end.', image: 'img/gb/fade.jpg', boxes: [{ x: 0, y: 47.5, w: 100, h: 11.5, label: 'Stereo Out: the fade' }] },
@@ -1177,6 +1260,7 @@ const ALL_LESSONS = [
     title: 'Finish: export your song',
     minutes: 5,
     why: 'A song is finished when it is a file you can play anywhere, send to a friend, or keep. This is the last step every time.',
+    tip: 'Play the song to someone who doesn\'t make music and ask which bit they remember. That bit is worth building your next version around.',
     guided: true,
     steps: [
       { label: 'Exported', text: 'Choose Share → Export Song to Disk… Name the song, then pick a format: AAC is already selected and fine; MP3 plays on anything. It saves into Music → GarageBand unless you choose another folder. Press Export.', image: 'img/gb/export.jpg', boxes: [
@@ -1231,6 +1315,12 @@ export const SECTIONS = [
     title: 'Play by ear',
     note: 'Optional. Hear where notes want to go, starting from middle C. Open any time; nothing else waits for these.',
     ids: ['find-home', 'echo', 'tension-rest'],
+    optional: true,
+  },
+  {
+    title: 'Write a song',
+    note: 'Optional. Turn chords and tunes into a song with parts. Nothing else waits for these.',
+    ids: ['write-a-tune', 'verse-chorus', 'map-a-song'],
     optional: true,
   },
   {
@@ -1421,7 +1511,7 @@ export function varietyNudge(picks) {
 }
 
 // Lessons that also need another lesson first, because they use what it teaches.
-const REQUIRES = { 'dark-ambient': ['sampling'] };
+const REQUIRES = { 'dark-ambient': ['sampling'], 'verse-chorus': ['follow-the-chart'] };
 
 export const LESSONS = SECTIONS.flatMap((sec) => sec.ids.map((id) => ALL_LESSONS.find((l) => l.id === id)));
 
@@ -1543,12 +1633,13 @@ export function createChecker(lesson, saved) {
             (!c.interval || hasInterval(evt.notes, c.interval)) &&
             (!c.fx || c.fx.every((name) => evt.fx?.[name])) &&
             (!c.dry || !['chorus', 'echo', 'reverb', 'fuzz', 'reverse', 'wobble'].some((name) => evt.fx?.[name])) &&
+            (!c.alone || (!evt.drums && !evt.bass)) &&
             (!c.swing || evt.swing >= c.swing) &&
             (!c.meter || evt.meter === c.meter)
           ) next = v + 1;
           break;
         case 'drumBars':
-          if (evt.type === 'arpBar' && evt.drums && evt.notes.length > 0 && (!c.drumPattern || evt.drumPattern === c.drumPattern) && (!c.drumFuzz || evt.drumFuzz) && (!c.swing || evt.swing >= c.swing) && (!c.meter || evt.meter === c.meter)) next = v + 1;
+          if (evt.type === 'arpBar' && evt.drums && evt.notes.length > 0 && (!c.withBass || evt.bass) && (!c.drumPattern || evt.drumPattern === c.drumPattern) && (!c.drumFuzz || evt.drumFuzz) && (!c.swing || evt.swing >= c.swing) && (!c.meter || evt.meter === c.meter)) next = v + 1;
           break;
         case 'bassBars':
           if (evt.type === 'arpBar' && evt.bass && (!c.bassStyle || evt.bassStyle === c.bassStyle)) next = v + 1;
