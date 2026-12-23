@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/stylusnexus/music-coach/compare/v0.10.1...v0.11.0) (2026-12-23)
+
+
+### Added
+
+* **lessons:** add tips and a write a song section ([#130](https://github.com/stylusnexus/music-coach/issues/130)) ([285a232](https://github.com/stylusnexus/music-coach/commit/285a232dcd83a026b16676871f5c287ab29f866f)), closes [#129](https://github.com/stylusnexus/music-coach/issues/129)
+
+
+### Documentation
+
+* **site:** show how to make a first sketch ([#127](https://github.com/stylusnexus/music-coach/issues/127)) ([04a1a1b](https://github.com/stylusnexus/music-coach/commit/04a1a1b1a37b62becaa75785d5ff57a179b7c435))
+
 ## [0.10.1](https://github.com/stylusnexus/music-coach/compare/v0.10.0...v0.10.1) (2026-12-08)
 
 
