@@ -104,7 +104,7 @@ test('with all of Eve\'s gear, lessons read as they always did', () => {
 });
 
 test('on a bare Mac, lessons claim no sound, folder or plugin it lacks', () => {
-  const all = LESSONS.flatMap((l) => [l.why, ...l.steps.map((s) => (typeof s === 'string' ? s : s.text)), ...l.checks.map((c) => c.label || '')]);
+  const all = LESSONS.flatMap((l) => [l.why, l.tip || '', ...l.steps.map((s) => (typeof s === 'string' ? s : s.text)), ...l.checks.map((c) => c.label || '')]);
   const text = all.map((t) => resolveGear(t, [])).join('\n');
   for (const claim of ['Durutti', 'Vini Reilly', 'real Minimoog', 'VP-330', 'CR-78', 'Farfisa organ,', 'Minipops', 'IK Multimedia', '~/Music/Samples', 'VG-SPARKLE2', '{']) {
     assert.ok(!text.includes(claim), claim);
@@ -568,11 +568,11 @@ test('reverse reverb names the IK plugin when installed', () => {
 });
 
 test('lesson order: basics, then quick wins, then styles; every lesson placed once', () => {
-  assert.equal(LESSONS.length, 53);
+  assert.equal(LESSONS.length, 56);
   assert.ok(LESSONS.every(Boolean));
-  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 53);
+  assert.equal(new Set(LESSONS.map((l) => l.id)).size, 56);
   assert.equal(lockReason('looping', {}), null); // a quick win: always open
-  assert.deepEqual(SECTIONS.map((s) => s.title), ['Basics', 'Quick wins', 'Play by ear', 'GarageBand skills', 'Styles', 'Optional']);
+  assert.deepEqual(SECTIONS.map((s) => s.title), ['Basics', 'Quick wins', 'Play by ear', 'Write a song', 'GarageBand skills', 'Styles', 'Optional']);
   assert.equal(LESSONS[3].id, 'major-minor'); // right after the four chords
   // Lesson text names other lessons by title, never by number.
   assert.ok(LESSONS.every((l) => !JSON.stringify(l.steps).match(/lesson \d/i)));
@@ -1191,6 +1191,55 @@ test('play by ear lessons are optional, open any time, and name no book', () => 
     assert.ok(!lessonPath().some((l) => l.id === id)); // Next lesson never sends you here
     assert.equal(byId(id).setup.homeNote, 60);
     assert.doesNotMatch(JSON.stringify(byId(id)), /Improvise for Real|David Reed|Landscape/i);
+  }
+});
+
+test('write a song lessons are optional; the chorus one waits for changing chords', () => {
+  const sec = SECTIONS.find((s) => s.title === 'Write a song');
+  assert.ok(sec.optional);
+  for (const id of sec.ids) assert.ok(!lessonPath().some((l) => l.id === id)); // Next lesson never sends you here
+  assert.equal(lockReason('write-a-tune', {}), null);
+  assert.equal(lockReason('map-a-song', {}), null);
+  assert.match(lockReason('verse-chorus', {}), /Change chords with the count first/);
+  assert.equal(lockReason('verse-chorus', { 'follow-the-chart': 'done' }), null);
+});
+
+test('small verse, big chorus: the verse counts bare bars, the chorus needs drums and bass', () => {
+  const c = createChecker(byId('verse-chorus'));
+  const bar = (drums, bass) => c.handle({ type: 'arpBar', notes: [64, 67, 71], pattern: 'picking', drums, bass });
+  const counts = () => c.progress().slice(0, 2).map((p) => p.current);
+  bar(true, false);
+  bar(false, true);
+  assert.deepEqual(counts(), [0, 0]); // half dressed: neither a verse nor a chorus
+  for (let i = 0; i < 4; i++) bar(false, false);
+  assert.deepEqual(counts(), [4, 0]);
+  for (let i = 0; i < 4; i++) bar(true, true);
+  assert.deepEqual(counts(), [4, 4]);
+  assert.ok(!c.complete());
+  c.handle({ type: 'recorded', bars: 8 });
+  c.handle({ type: 'saved' });
+  assert.ok(c.complete());
+});
+
+test('write a tune: white keys, an ending on home, and a saved recording', () => {
+  const c = createChecker(byId('write-a-tune'));
+  for (let i = 0; i < 16; i++) c.handle({ type: 'noteOn', note: 61 }); // a black key
+  assert.equal(c.progress()[0].current, 0);
+  for (let i = 0; i < 16; i++) c.handle({ type: 'noteOn', note: 62 });
+  c.handle({ type: 'hold', notes: [62], seconds: 3, homeOn: true }); // the unfinished note
+  assert.deepEqual(c.progress().map((p) => p.done), [true, false, false, false]);
+  c.handle({ type: 'hold', notes: [60], seconds: 2, homeOn: true });
+  c.handle({ type: 'recorded', bars: 4 });
+  c.handle({ type: 'saved' });
+  assert.ok(c.complete());
+});
+
+test('tips are short, stand on their own and name no book', () => {
+  const tips = LESSONS.filter((l) => l.tip);
+  assert.ok(tips.length >= 20);
+  for (const l of tips) {
+    assert.ok(l.tip.length <= 200, `${l.id}: ${l.tip.length}`);
+    assert.doesNotMatch(l.tip, /\bbook\b|Van Wert|Robot/i, l.id);
   }
 });
 

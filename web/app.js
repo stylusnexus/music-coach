@@ -538,6 +538,13 @@ function openLesson(id) {
   saveProgress();
 }
 
+// "Tip": one optional idea to try. No check ever depends on it.
+function renderTip() {
+  const p = $('lesson-tip');
+  p.hidden = !lesson.tip;
+  if (lesson.tip) p.innerHTML = `<strong>Tip:</strong> ${esc(resolveGear(lesson.tip, lessonEnv()))}`;
+}
+
 // "Go further": optional free plugins, each linked to its maker's own download page.
 function renderFurther() {
   const g = lesson.goFurther;
@@ -548,6 +555,7 @@ function renderFurther() {
 }
 
 function renderSteps() {
+  renderTip();
   renderFurther();
   const steps = $('lesson-steps');
   steps.innerHTML = '';

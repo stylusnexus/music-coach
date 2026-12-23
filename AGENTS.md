@@ -111,10 +111,12 @@ All of this is in `web/lessons.js`.
      `kind` (`album` or `track`) and the numeric Bandcamp `id` (from the
      page's `bc-page-properties`). Check each page by hand.
    - The `id` in `PICKER_ORDER`. It must list every style exactly once.
-4. **Optional `goFurther`**: `{ text, links: [{ name, url }] }` pointing to
+4. **Optional `tip`**: one or two plain sentences with an idea to try, shown
+   under the steps. 200 characters at most. No check may depend on it.
+5. **Optional `goFurther`**: `{ text, links: [{ name, url }] }` pointing to
    free plugins that get closer to the record. Links go only to the maker's
    own official page, over https. No lesson check may depend on the plugin.
-5. **Gear in text.** Never name a plugin, recorded sound, sample folder or
+6. **Gear in text.** Never name a plugin, recorded sound, sample folder or
    menu the Mac might not have. Write a token instead, resolved by
    `resolveGear`: `GEAR` keys (`{amp}`, `{chorus}`, `{echo}`, `{reverb}`,
    `{fuzz}`, `{tape}`, ...) become the installed plugin or GarageBand's
